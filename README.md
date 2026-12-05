@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Calendrier Sport
 
-## Getting Started
+Web app (style Spotify / Discord) pour suivre les matchs de tes équipes :
 
-First, run the development server:
+- **Football** : Premier League, LaLiga, Serie A, Bundesliga, Ligue 1
+- **League of Legends** : LEC, LCK, LPL
+
+Fonctionnalités :
+
+- ⭐ **Équipes** : choisis les équipes à suivre (gardées dans ton navigateur, pas de compte)
+- 📅 **Calendrier** : les prochains matchs de tes équipes (ou de toutes les ligues), le prochain match mis en avant
+- 📊 **Récap** : les derniers résultats et la forme (V / N / D) de chaque équipe
+- 🔔 **Alertes** : notification du navigateur 5, 15, 30 ou 60 min avant le début d'un match
+
+## Démarrer
 
 ```bash
+npm install
+cp .env.example .env.local   # puis renseigne FOOTBALL_DATA_API_KEY
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Ouvre http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Pour voir l'interface sans aucune clé, mets `DEMO_MODE=1` dans `.env.local` : l'app affiche des matchs fictifs.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Sources de données
 
-## Learn More
+| Sport | Source | Notes |
+| --- | --- | --- |
+| Football | [football-data.org](https://www.football-data.org/) | Clé gratuite. 10 requêtes/min, scores légèrement différés. L'app fait 1 requête par championnat, mise en cache 10 min. |
+| LoL | API du site lolesports.com (`esports-api.lolesports.com`) | Non officielle, sans inscription. Clé publique du site intégrée, modifiable via `LOLESPORTS_API_KEY`. Cache 5 min. |
 
-To learn more about Next.js, take a look at the following resources:
+Les appels aux API passent par le serveur Next.js (`/api/data`), ce qui cache les clés et évite de dépasser les limites.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Architecture
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+src/
+  app/
+    api/data/route.ts     agrège foot + LoL, renvoie matchs et équipes
+    page.tsx              Calendrier
+    recap/                Récap des résultats
+    equipes/              Choix des équipes + page d'une équipe
+    parametres/           Réglages des alertes
+  components/
+    AppProvider.tsx       données, équipes suivies, réglages (localStorage)
+    Notifier.tsx          vérifie toutes les 30 s et envoie les notifications
+    Sidebar.tsx, MatchCard.tsx, ...
+  lib/
+    football.ts           client football-data.org
+    lolesports.ts         client lolesports.com
+    cache.ts              cache mémoire côté serveur
+public/sw.js              service worker (app installable + notifications)
+```
 
-## Deploy on Vercel
+## Limites de la v1 et pistes v2
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Les alertes partent quand l'app est ouverte ou installée (PWA). Pour être prévenu app fermée : comptes utilisateurs + base de données + Web Push envoyé par un job planifié (le service worker gère déjà l'événement `push`).
+- En LoL, l'intersaison va de novembre à janvier : peu ou pas de matchs pendant cette période.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Déploiement
+
+Le plus simple : [Vercel](https://vercel.com/new), en important le dépôt et en ajoutant `FOOTBALL_DATA_API_KEY` dans les variables d'environnement.
