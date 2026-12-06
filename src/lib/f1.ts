@@ -1,6 +1,9 @@
 import "server-only";
 import { cached } from "./cache";
-import { fetchJson } from "./http";
+import { promises as fs } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fetchJson, HttpError } from "./http";
 import type { F1Data, F1Result, F1Session, F1SessionType, MatchStatus, SourceResult, Team } from "./types";
 
 /**
@@ -8,8 +11,8 @@ import type { F1Data, F1Result, F1Session, F1SessionType, MatchStatus, SourceRes
  *  - calendrier de la saison avec l'horaire de toutes les séances
  *  - classements des courses, qualifications et sprints
  *  - pilotes et écuries (via les classements du championnat)
- * Limites Jolpica : 4 requêtes / seconde, 500 / heure. On fait ~16 requêtes
- * toutes les 15 minutes, espacées de 300 ms.
+ * Limites Jolpica : 4 requêtes / seconde, 500 / heure. Un chargement complet fait ~16 requêtes,
+ * puis les classements sont relus toutes les 30 minutes, requêtes espacées de 300 ms.
  *
  * Complément : OpenF1 (api.openf1.org, sans clé pour l'historique) sert
  *  - au calendrier de la saison suivante tant que Jolpica ne l'a pas encore
@@ -19,7 +22,7 @@ import type { F1Data, F1Result, F1Session, F1SessionType, MatchStatus, SourceRes
  */
 const JOLPICA = "https://api.jolpi.ca/ergast/f1";
 const OPENF1 = "https://api.openf1.org/v1";
-const RESULTS_TTL = 15 * 60 * 1000;
+const RESULTS_TTL = 30 * 60 * 1000;
 const CALENDAR_TTL = 6 * 60 * 60 * 1000;
 const LEAGUE = "F1";
 const LEAGUE_NAME = "Formule 1";
@@ -49,11 +52,61 @@ const SESSION_NAMES: Record<F1SessionType, string> = {
 let jolpicaQueue: Promise<unknown> = Promise.resolve();
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-function jolpica<T>(path: string): Promise<T> {
+/**
+ * Fiabilité Jolpica (protégé par Cloudflare, qui peut répondre 403 ou 429) :
+ *  - chaque réponse réussie est gardée sur disque, et resservie si l'API refuse
+ *    ou ne répond pas (y compris après un redémarrage de l'app) ;
+ *  - après un 403 ou un 429, on arrête d'interroger Jolpica pendant 10 minutes ;
+ *  - l'app s'identifie avec un User-Agent explicite.
+ */
+const DISK_DIR = process.env.NEXTMATCH_CACHE_DIR || path.join(os.tmpdir(), "nextmatch-cache");
+const BLOCK_MS = 10 * 60 * 1000;
+const USER_AGENT = "NextMatch/0.1 (calendrier sportif personnel)";
+let jolpicaBlockedUntil = 0;
+
+const diskFile = (key: string) => path.join(DISK_DIR, `jolpica-${key.replace(/[^a-z0-9]+/gi, "_")}.json`);
+
+async function diskRead<T>(key: string): Promise<T | null> {
+  try {
+    return JSON.parse(await fs.readFile(diskFile(key), "utf8")) as T;
+  } catch {
+    return null;
+  }
+}
+
+async function diskWrite(key: string, data: unknown): Promise<void> {
+  try {
+    await fs.mkdir(DISK_DIR, { recursive: true });
+    await fs.writeFile(diskFile(key), JSON.stringify(data));
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+function jolpica<T>(apiPath: string): Promise<T> {
   const run = jolpicaQueue.then(async () => {
-    const json = await fetchJson<T>(`${JOLPICA}/${path}`, { label: "Jolpica F1" });
-    await sleep(300); // reste sous 4 requêtes / seconde
-    return json;
+    if (Date.now() < jolpicaBlockedUntil) {
+      const saved = await diskRead<T>(apiPath);
+      if (saved) return saved;
+      throw new Error("Jolpica F1 : en pause après un refus de l'API");
+    }
+    try {
+      const json = await fetchJson<T>(`${JOLPICA}/${apiPath}`, {
+        label: "Jolpica F1",
+        headers: { "User-Agent": USER_AGENT },
+      });
+      await diskWrite(apiPath, json);
+      await sleep(300); // reste sous 4 requêtes / seconde
+      return json;
+    } catch (err) {
+      if (err instanceof HttpError && (err.status === 403 || err.status === 429)) {
+        jolpicaBlockedUntil = Date.now() + BLOCK_MS;
+        console.error(`Jolpica F1 : HTTP ${err.status}, pause de 10 minutes (copie locale utilisée)`);
+      } else console.error(err);
+      const saved = await diskRead<T>(apiPath);
+      if (saved) return saved;
+      throw err;
+    }
   });
   jolpicaQueue = run.catch(() => undefined);
   return run;

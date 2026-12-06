@@ -16,7 +16,7 @@ Fonctionnalités :
 
 Double-clique sur **`Installer NextMatch.bat`**. Il installe les dépendances, construit l'application puis lance son installeur (`dist\NextMatch-Setup-x.y.z.exe`). Une fois installée, l'app a son raccourci sur le bureau et dans le menu Démarrer. Il faut [Node.js](https://nodejs.org/fr/download) (version LTS) pour la construire, pas pour l'utiliser.
 
-- Au lancement, une petite fenêtre permet de choisir le **mode démo** ou les **vraies données** (clé football-data.org). Coche « Lancer directement la prochaine fois » pour ne plus la voir ; tu peux changer de mode depuis la page Alertes ou l'icône près de l'horloge.
+- Au lancement, une petite fenêtre demande ta clé football-data.org (sans clé, seuls LoL et la F1 s'affichent). Coche « Lancer directement la prochaine fois » pour ne plus la voir ; tu peux modifier la clé depuis la page Paramètres ou l'icône près de l'horloge (« Modifier la clé… »).
 - Fermer la fenêtre garde l'app active dans la zone de notification, pour recevoir les alertes. Clic droit sur l'icône → Quitter pour l'arrêter.
 - `dist\NextMatch-Portable-x.y.z.exe` est une version sans installation.
 
@@ -39,8 +39,6 @@ npm run dev
 ```
 
 Ouvre http://localhost:3000.
-
-Pour voir l'interface sans aucune clé, mets `DEMO_MODE=1` dans `.env.local` : l'app affiche des matchs fictifs.
 
 ## Sources de données
 

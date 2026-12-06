@@ -2,6 +2,7 @@ import "server-only";
 import { cached } from "./cache";
 import { fetchJson, HttpError } from "./http";
 import { FOOT_LEAGUES } from "./leagues";
+import { footballColors, type TeamColors } from "./teamColors";
 import type { Match, MatchStatus, SourceResult, Team } from "./types";
 
 /**
@@ -128,6 +129,40 @@ function throttled<T>(task: () => Promise<T>): Promise<T> {
   return run;
 }
 
+/** Couleurs des clubs (champ clubColors de /teams), rechargées une fois par jour. */
+const COLORS_TTL = 24 * 60 * 60 * 1000;
+
+async function fetchClubColors(code: string, token: string): Promise<Map<string, TeamColors>> {
+  const json = await throttled(() =>
+    fetchJson<{ teams: { id: number; clubColors: string | null }[] }>(`${BASE_URL}/competitions/${code}/teams`, {
+      headers: { "X-Auth-Token": token },
+      label: `football-data.org ${code} (équipes)`,
+      maxWaitMs: 20_000,
+      onHeaders: readRateLimit,
+    }),
+  );
+  return new Map((json.teams ?? []).map((t) => [`foot-${t.id}`, footballColors(t.id, t.clubColors)]));
+}
+
+/** Ajoute les couleurs aux équipes ; sans réponse de /teams, on garde au moins les couleurs connues. */
+async function withColors(matches: Match[], code: string, token: string): Promise<Match[]> {
+  let colors: Map<string, TeamColors> | null = null;
+  try {
+    colors = await cached(`foot:colors:${code}`, COLORS_TTL, () => fetchClubColors(code, token));
+  } catch (err) {
+    console.error(err);
+  }
+  const colorize = (team: Team): Team => {
+    const c = colors?.get(team.id) ?? footballColors(Number(team.id.slice(5)), null);
+    return { ...team, color: c.color, colorSecondary: c.colorSecondary };
+  };
+  return matches.map((m) => ({
+    ...m,
+    home: { ...m.home, team: colorize(m.home.team) },
+    away: { ...m.away, team: colorize(m.away.team) },
+  }));
+}
+
 async function fetchCompetition(code: string, token: string): Promise<Match[]> {
   const json = await throttled(() =>
     fetchJson<{ matches: FdMatch[] }>(`${BASE_URL}/competitions/${code}/matches`, {
@@ -150,7 +185,7 @@ async function loadCompetition(code: string, token: string): Promise<Match[]> {
   try {
     const data = await cached(`foot:${code}`, TTL, () => fetchCompetition(code, token));
     recentErrors.delete(code);
-    return data;
+    return withColors(data, code, token);
   } catch (err) {
     recentErrors.set(code, { err, until: Date.now() + ERROR_TTL });
     throw err;

@@ -123,16 +123,14 @@ export default function SettingsPage() {
       {isDesktop ? (
         <section className="flex items-center justify-between gap-4 rounded-2xl bg-surface-2 p-5 ring-1 ring-line">
           <div>
-            <h2 className="font-semibold">Mode de l&apos;application</h2>
-            <p className="text-sm text-muted">
-              Passer du mode démo aux vraies données, ou changer ta clé football-data.org.
-            </p>
+            <h2 className="font-semibold">Clé football-data.org</h2>
+            <p className="text-sm text-muted">Modifier ta clé football-data.org, utilisée pour les matchs de foot.</p>
           </div>
           <button
-            onClick={() => getDesktop()?.changeMode()}
+            onClick={() => getDesktop()?.editKey()}
             className="shrink-0 rounded-full bg-accent px-4 py-1.5 text-sm font-semibold text-on-accent transition-all hover:-translate-y-px hover:brightness-105 active:scale-95"
           >
-            Changer de mode
+            Modifier la clé
           </button>
         </section>
       ) : null}
