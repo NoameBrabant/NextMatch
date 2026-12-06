@@ -96,7 +96,7 @@ function loadCache() {
   loaded = true;
   try {
     const raw = JSON.parse(localStorage.getItem(CACHE_KEY) ?? "{}") as Record<string, string>;
-    for (const [k, v] of Object.entries(raw)) if (/^#[0-9a-f]{6}$/i.test(v)) colors.set(k, v);
+    for (const [k, v] of Object.entries(raw)) if (/^#([0-9a-f]{3}){1,2}$/i.test(v)) colors.set(k, v);
   } catch {}
 }
 
@@ -162,9 +162,19 @@ function subscribe(cb: () => void) {
 
 /** Couleur brute (non ajustée) connue pour une équipe, sans déclencher de calcul. */
 function rawColor(team: Team): string {
-  if (team.color) return team.color;
+  // Blanc, noir ou gris donnent un fondu terne : on préfère une couleur franche
+  const given = [team.color, team.colorSecondary].filter((c): c is string => !!c && /^#([0-9a-f]{3}){1,2}$/i.test(c));
+  const vivid = given.find((c) => !isNeutral(c));
+  if (vivid) return vivid;
   loadCache();
-  return (team.logo && colors.get(team.logo)) || fallbackColor(team.id);
+  const fromLogo = team.logo ? colors.get(team.logo) : undefined;
+  if (fromLogo && !isNeutral(fromLogo)) return fromLogo;
+  return given[0] ?? fromLogo ?? fallbackColor(team.id);
+}
+
+function isNeutral(hex: string): boolean {
+  const [, s, l] = rgbToHsl(hexToRgb(hex));
+  return s < 0.12 || l > 0.92 || l < 0.08;
 }
 
 /** Couleur lisible d'une équipe ; se met à jour quand celle du logo est calculée. */
@@ -175,7 +185,7 @@ export function useTeamColor(team: Team | null | undefined): string {
     () => 0,
   );
   useEffect(() => {
-    if (team && !team.color) {
+    if (team && ![team.color, team.colorSecondary].some((c) => c && /^#([0-9a-f]{3}){1,2}$/i.test(c) && !isNeutral(c))) {
       loadCache();
       request(team);
     }

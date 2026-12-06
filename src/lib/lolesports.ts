@@ -2,6 +2,7 @@ import "server-only";
 import { cached } from "./cache";
 import { fetchJson } from "./http";
 import { LOL_LEAGUES } from "./leagues";
+import { lolColors } from "./teamColors";
 import type { Match, MatchStatus, SourceResult, Team } from "./types";
 
 /**
@@ -84,6 +85,7 @@ function toTeam(t: LolTeam, league: string): Team | null {
     shortName: t.code,
     logo: secureUrl(t.image),
     league,
+    ...lolColors(t.code),
   };
 }
 
