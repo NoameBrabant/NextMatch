@@ -144,14 +144,37 @@ function driverTeam(d: JDriver): Team {
   };
 }
 
-function constructorTeam(c: JConstructor): Team {
+/**
+ * Logos des écuries : images du site officiel formula1.com (media.formula1.com),
+ * nommées {année}/{slug}/{année}{slug}logo[white|black].webp.
+ * Seul le slug diffère parfois de l'identifiant Jolpica.
+ */
+const LOGO_SLUGS: Record<string, string> = {
+  red_bull: "redbullracing",
+  rb: "racingbulls",
+  haas: "haasf1team",
+  aston_martin: "astonmartin",
+  sauber: "kicksauber",
+};
+/** Dernière saison dont les logos ont été vérifiés */
+const LOGO_SEASON = 2026;
+
+export function constructorLogos(constructorId: string, season?: string) {
+  const slug = LOGO_SLUGS[constructorId] ?? constructorId.replace(/_/g, "");
+  const year = Math.min(Number(season) || LOGO_SEASON, LOGO_SEASON);
+  const url = (variant: string) =>
+    `https://media.formula1.com/image/upload/c_fit,h_128/q_auto/v1740000001/common/f1/${year}/${slug}/${year}${slug}${variant}.webp`;
+  return { logo: url("logo"), logoWhite: url("logowhite"), logoBlack: url("logoblack") };
+}
+
+function constructorTeam(c: JConstructor, season?: string): Team {
   return {
     id: `f1-team-${c.constructorId}`,
     sport: "f1",
     kind: "constructor",
     name: c.name,
     shortName: c.name,
-    logo: null,
+    ...constructorLogos(c.constructorId, season),
     league: LEAGUE,
   };
 }
@@ -353,7 +376,7 @@ async function loadBase(): Promise<Base> {
   const dsList = ds.MRData.StandingsTable.StandingsLists[0]?.DriverStandings ?? [];
   const csList = cs.MRData.StandingsTable.StandingsLists[0]?.ConstructorStandings ?? [];
   for (const c of csList) {
-    const t = constructorTeam(c.Constructor);
+    const t = constructorTeam(c.Constructor, season);
     teams.set(t.id, t);
   }
   for (const d of dsList) {
@@ -361,7 +384,7 @@ async function loadBase(): Promise<Base> {
     const last = d.Constructors.at(-1);
     if (last) {
       t.teamId = `f1-team-${last.constructorId}`;
-      if (!teams.has(t.teamId)) teams.set(t.teamId, constructorTeam(last));
+      if (!teams.has(t.teamId)) teams.set(t.teamId, constructorTeam(last, season));
     }
     drivers.set(t.id, t);
   }

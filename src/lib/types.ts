@@ -19,6 +19,10 @@ export interface Team {
   teamId?: string;
   /** F1 : couleur de l'écurie, ex "#27F4D2" */
   color?: string | null;
+  /** F1 (écuries) : logo monochrome blanc, pour fond sombre (logo = version couleur) */
+  logoWhite?: string | null;
+  /** F1 (écuries) : logo monochrome noir, pour fond clair */
+  logoBlack?: string | null;
 }
 
 export interface MatchSide {

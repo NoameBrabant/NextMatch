@@ -1,26 +1,28 @@
+import { constructorLogos } from "./f1";
 import type { F1Data, F1Result, F1Session, F1SessionType, Match, Team } from "./types";
 
 /**
  * Données fictives pour tester l'interface sans clé d'API (DEMO_MODE=1).
  */
-const T = (sport: "foot" | "lol", league: string, code: string, name: string): Team => ({
+const T = (sport: "foot" | "lol", league: string, code: string, name: string, color?: string): Team => ({
   id: `${sport}-demo-${code}`,
   sport,
   name,
   shortName: code,
   logo: null,
   league,
+  color: color ?? null,
 });
 
 const TEAMS: Record<string, Team[]> = {
-  PL: [T("foot", "PL", "ARS", "Arsenal"), T("foot", "PL", "LIV", "Liverpool"), T("foot", "PL", "MCI", "Manchester City"), T("foot", "PL", "CHE", "Chelsea")],
-  PD: [T("foot", "PD", "RMA", "Real Madrid"), T("foot", "PD", "FCB", "FC Barcelone"), T("foot", "PD", "ATM", "Atlético Madrid")],
-  SA: [T("foot", "SA", "INT", "Inter"), T("foot", "SA", "MIL", "AC Milan"), T("foot", "SA", "NAP", "Naples")],
-  BL1: [T("foot", "BL1", "FCB", "Bayern Munich"), T("foot", "BL1", "BVB", "Dortmund"), T("foot", "BL1", "B04", "Leverkusen")],
-  FL1: [T("foot", "FL1", "PSG", "Paris SG"), T("foot", "FL1", "OM", "Marseille"), T("foot", "FL1", "OL", "Lyon"), T("foot", "FL1", "LOSC", "Lille")],
-  LEC: [T("lol", "LEC", "G2", "G2 Esports"), T("lol", "LEC", "FNC", "Fnatic"), T("lol", "LEC", "KC", "Karmine Corp"), T("lol", "LEC", "VIT", "Team Vitality")],
-  LCK: [T("lol", "LCK", "T1", "T1"), T("lol", "LCK", "GEN", "Gen.G"), T("lol", "LCK", "HLE", "Hanwha Life Esports")],
-  LPL: [T("lol", "LPL", "BLG", "Bilibili Gaming"), T("lol", "LPL", "JDG", "JD Gaming"), T("lol", "LPL", "TES", "Top Esports")],
+  PL: [T("foot", "PL", "ARS", "Arsenal", "#EF0107"), T("foot", "PL", "LIV", "Liverpool", "#C8102E"), T("foot", "PL", "MCI", "Manchester City", "#6CABDD"), T("foot", "PL", "CHE", "Chelsea", "#034694")],
+  PD: [T("foot", "PD", "RMA", "Real Madrid", "#FEBE10"), T("foot", "PD", "FCB", "FC Barcelone", "#A50044"), T("foot", "PD", "ATM", "Atlético Madrid", "#CB3524")],
+  SA: [T("foot", "SA", "INT", "Inter", "#0068A8"), T("foot", "SA", "MIL", "AC Milan", "#FB090B"), T("foot", "SA", "NAP", "Naples", "#12A0D7")],
+  BL1: [T("foot", "BL1", "BAY", "Bayern Munich", "#DC052D"), T("foot", "BL1", "BVB", "Dortmund", "#FDE100"), T("foot", "BL1", "B04", "Leverkusen", "#E32221")],
+  FL1: [T("foot", "FL1", "PSG", "Paris SG", "#004170"), T("foot", "FL1", "OM", "Marseille", "#2FAEE0"), T("foot", "FL1", "OL", "Lyon", "#1D428A"), T("foot", "FL1", "LOSC", "Lille", "#E01E13")],
+  LEC: [T("lol", "LEC", "G2", "G2 Esports", "#E3242B"), T("lol", "LEC", "FNC", "Fnatic", "#FF5900"), T("lol", "LEC", "KC", "Karmine Corp", "#2E7BF6"), T("lol", "LEC", "VIT", "Team Vitality", "#FFE500")],
+  LCK: [T("lol", "LCK", "T1", "T1", "#E2012D"), T("lol", "LCK", "GEN", "Gen.G", "#AA8A00"), T("lol", "LCK", "HLE", "Hanwha Life Esports", "#F37321")],
+  LPL: [T("lol", "LPL", "BLG", "Bilibili Gaming", "#00A1D6"), T("lol", "LPL", "JDG", "JD Gaming", "#C8102E"), T("lol", "LPL", "TES", "Top Esports", "#FF6A13")],
 };
 
 const NAMES: Record<string, string> = {
@@ -81,7 +83,7 @@ const F1_TEAMS: Team[] = [
   kind: "constructor",
   name,
   shortName: name,
-  logo: null,
+  ...constructorLogos(id),
   league: "F1",
   color,
 }));
