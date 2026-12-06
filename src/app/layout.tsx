@@ -5,6 +5,8 @@ import { Suspense } from "react";
 import { Sidebar, SidebarShell } from "@/components/Sidebar";
 import { Notifier } from "@/components/Notifier";
 import { StatusBar } from "@/components/StatusBar";
+import { ThemeWatcher } from "@/lib/theme";
+import { THEME_SCRIPT } from "@/lib/theme-script";
 
 export const metadata: Metadata = {
   title: "NextMatch",
@@ -13,13 +15,21 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#15161c",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#dddcdc" },
+    { media: "(prefers-color-scheme: dark)", color: "#2f243a" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="fr" className="h-full antialiased" suppressHydrationWarning>
+      <head>
+        {/* Thème jour / nuit posé avant le premier affichage, sans flash */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="flex h-full flex-col">
+        <ThemeWatcher />
         <AppProvider>
           {/* Barre de titre, visible seulement dans l'app de bureau */}
           <div className="titlebar">
@@ -31,7 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Suspense fallback={<SidebarShell pathname={null} />}>
               <Sidebar />
             </Suspense>
-            <main className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-panel md:my-2 md:mr-2 md:rounded-xl">
+            <main className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-surface md:my-2 md:mr-2 md:rounded-2xl md:ring-1 md:ring-line">
               <StatusBar />
               <div className="mx-auto w-full max-w-4xl flex-1 px-4 pt-6 pb-24 md:px-8 md:pb-8">
                 {children}

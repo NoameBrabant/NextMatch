@@ -84,22 +84,22 @@ export function Notifier() {
       {toasts.map((t) => (
         <div
           key={t.id}
-          className="group relative flex animate-toast-in items-center gap-3 overflow-hidden rounded-xl border border-white/10 bg-panel-2/95 py-3 pr-3 pl-4 text-sm shadow-2xl shadow-black/50 backdrop-blur"
+          className="group relative flex animate-toast-in items-center gap-3 overflow-hidden rounded-xl border border-line bg-surface/95 py-3 pr-3 pl-4 text-sm text-ink shadow-2xl shadow-shadow backdrop-blur"
         >
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent/20 text-accent">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-ink">
             <BellIcon size={16} />
           </span>
           <span className="font-medium">{t.text}</span>
           <button
             onClick={() => dismiss(t.id)}
-            className="ml-2 rounded-md p-1 text-muted transition hover:bg-white/10 hover:text-white"
+            className="ml-2 rounded-md p-1 text-muted transition hover:bg-surface-3 hover:text-ink active:scale-90"
             aria-label="Fermer"
           >
             <CloseIcon size={14} />
           </button>
           {/* Barre de temps restant ; se met en pause au survol */}
           <span
-            className="absolute bottom-0 left-0 h-0.5 w-full origin-left bg-accent/70 group-hover:[animation-play-state:paused]"
+            className="absolute bottom-0 left-0 h-0.5 w-full origin-left bg-accent group-hover:[animation-play-state:paused]"
             style={{ animation: `toast-timer ${TOAST_MS}ms linear forwards` }}
             onAnimationEnd={() => dismiss(t.id)}
           />

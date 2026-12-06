@@ -1,25 +1,152 @@
 @import "tailwindcss";
 
+/* Le mode nuit s'active avec la classe `dark` sur <html> (posée avant le premier affichage). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Palette imposée : toutes les teintes de l'interface dérivent de ces cinq couleurs
+ * (mélanges et opacités). Seules les couleurs d'état (direct, victoire) s'y ajoutent,
+ * rapprochées de la palette.
+ */
+:root {
+  --grey: #bebbbb;
+  --violet: #444054;
+  --plum: #2f243a;
+  --peach: #fac9b8;
+  --coral: #db8a74;
+
+  /* Mode jour */
+  --canvas: color-mix(in srgb, var(--grey) 52%, #fff);
+  --surface: color-mix(in srgb, var(--peach) 7%, #fff);
+  --surface-2: color-mix(in srgb, var(--grey) 20%, #fff);
+  --surface-3: color-mix(in srgb, var(--grey) 40%, #fff);
+  --hover: color-mix(in srgb, var(--grey) 52%, #fff);
+  --ink: var(--plum);
+  --muted: color-mix(in srgb, var(--violet) 82%, var(--grey));
+  --line: color-mix(in srgb, var(--plum) 12%, transparent);
+  --accent: var(--coral);
+  --on-accent: var(--plum);
+  --accent-ink: color-mix(in srgb, var(--coral) 44%, var(--plum));
+  --accent-soft: color-mix(in srgb, var(--coral) 18%, transparent);
+  --foot: color-mix(in srgb, var(--coral) 44%, var(--plum));
+  --foot-soft: color-mix(in srgb, var(--coral) 22%, transparent);
+  --lol: var(--violet);
+  --lol-soft: color-mix(in srgb, var(--violet) 13%, transparent);
+  --live: #a8392f;
+  --on-live: #fff;
+  --win: #3d6a4c;
+  --on-win: #fff;
+  --shadow: color-mix(in srgb, var(--plum) 16%, transparent);
+  --scrollbar: color-mix(in srgb, var(--violet) 30%, transparent);
+  color-scheme: light;
+}
+
+/* Mode nuit */
+:root.dark {
+  --canvas: var(--plum);
+  --surface: color-mix(in srgb, var(--plum) 72%, var(--violet));
+  --surface-2: color-mix(in srgb, var(--plum) 42%, var(--violet));
+  --surface-3: var(--violet);
+  --hover: color-mix(in srgb, var(--violet) 84%, var(--grey));
+  --ink: color-mix(in srgb, var(--grey) 22%, #fff);
+  --muted: var(--grey);
+  --line: color-mix(in srgb, var(--grey) 14%, transparent);
+  --accent: var(--coral);
+  --on-accent: var(--plum);
+  --accent-ink: var(--peach);
+  --accent-soft: color-mix(in srgb, var(--coral) 20%, transparent);
+  --foot: var(--peach);
+  --foot-soft: color-mix(in srgb, var(--coral) 22%, transparent);
+  --lol: color-mix(in srgb, var(--grey) 55%, #fff);
+  --lol-soft: color-mix(in srgb, var(--grey) 16%, transparent);
+  --live: #f5a197;
+  --on-live: var(--plum);
+  --win: #a6cdb0;
+  --on-win: var(--plum);
+  --shadow: color-mix(in srgb, #000 40%, transparent);
+  --scrollbar: color-mix(in srgb, var(--grey) 25%, transparent);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-hover: var(--hover);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-foot: var(--foot);
+  --color-foot-soft: var(--foot-soft);
+  --color-lol: var(--lol);
+  --color-lol-soft: var(--lol-soft);
+  --color-live: var(--live);
+  --color-on-live: var(--on-live);
+  --color-win: var(--win);
+  --color-on-win: var(--on-win);
+  --color-shadow: var(--shadow);
+}
+
 @theme {
-  --color-bg: #0d0e12;
-  --color-panel: #15161c;
-  --color-panel-2: #1d1f27;
-  --color-panel-3: #262833;
-  --color-muted: #9097a6;
-  --color-foot: #34d399;
-  --color-lol: #e5b866;
-  --color-live: #f43f5e;
-  --color-accent: #8b7cf6;
-  --animate-fade-in: fade-in 0.25s ease-out both;
-  --animate-toast-in: toast-in 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --animate-fade-in: fade-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-toast-in: toast-in 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", ui-sans-serif, system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", ui-sans-serif, system-ui, -apple-system, Roboto, sans-serif;
 }
 
 html,
 body {
-  background: var(--color-bg);
-  color: #eef0f4;
-  color-scheme: dark;
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+/* Changement de thème : les couleurs glissent au lieu de sauter */
+html.theme-anim,
+html.theme-anim * {
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    fill 0.25s ease !important;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--coral) 45%, transparent);
+  color: var(--ink);
+}
+
+/* Fond du prochain match, selon le sport */
+.hero-foot {
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--coral) 34%, transparent), transparent 60%),
+    radial-gradient(90% 120% at 100% 100%, color-mix(in srgb, var(--peach) 22%, transparent), transparent 55%),
+    var(--surface-2);
+}
+.hero-lol {
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--violet) 30%, transparent), transparent 60%),
+    radial-gradient(90% 120% at 100% 100%, color-mix(in srgb, var(--coral) 14%, transparent), transparent 55%),
+    var(--surface-2);
+}
+.dark .hero-lol {
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--grey) 18%, transparent), transparent 60%),
+    radial-gradient(90% 120% at 100% 100%, color-mix(in srgb, var(--coral) 14%, transparent), transparent 55%),
+    var(--surface-2);
+}
+.band-foot {
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--coral) 28%, transparent), transparent);
+}
+.band-lol {
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--violet) 22%, transparent), transparent);
+}
+.dark .band-lol {
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--grey) 16%, transparent), transparent);
 }
 
 /* Barre de titre de l'app de bureau (zone pour déplacer la fenêtre) */
@@ -32,7 +159,7 @@ body {
   padding-left: 14px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--color-muted);
+  color: var(--muted);
   -webkit-app-region: drag;
   user-select: none;
 }
@@ -45,10 +172,10 @@ html.desktop input {
   -webkit-app-region: no-drag;
 }
 
-/* Barres de défilement discrètes, façon Discord */
+/* Barres de défilement discrètes */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #2e3140 transparent;
+  scrollbar-color: var(--scrollbar) transparent;
 }
 
 /* Animations */
@@ -83,9 +210,9 @@ html.desktop input {
 
 /* Contour visible à la navigation clavier seulement */
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
-  border-radius: 6px;
+  border-radius: 8px;
 }
 
 @media (prefers-reduced-motion: reduce) {

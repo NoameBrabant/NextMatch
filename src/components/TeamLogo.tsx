@@ -18,7 +18,7 @@ export function TeamLogo({ team, size = 32 }: { team: Team; size?: number }) {
   return (
     <span
       className={`flex shrink-0 items-center justify-center rounded-full font-bold ${
-        team.sport === "foot" ? "bg-foot/15 text-foot" : "bg-lol/15 text-lol"
+        team.sport === "foot" ? "bg-foot-soft text-foot" : "bg-lol-soft text-lol"
       }`}
       style={{ width: size, height: size, fontSize: size * 0.32 }}
     >

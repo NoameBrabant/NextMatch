@@ -5,6 +5,7 @@ import type { Match } from "@/lib/types";
 import { dayKey, dayLabel, timeLabel } from "@/lib/format";
 import { MatchCard } from "./MatchCard";
 import { useApp } from "./AppProvider";
+import { ChevronLeftIcon, ChevronRightIcon } from "./Icons";
 
 const WEEKDAYS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 const monthFmt = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" });
@@ -50,15 +51,15 @@ function MatchChip({ match }: { match: Match }) {
   const live = match.status === "live";
   return (
     <div
-      className={`flex items-center gap-1 truncate rounded px-1.5 py-0.5 text-[11px] leading-tight font-medium ${
-        match.sport === "foot" ? "bg-foot/12 text-emerald-200" : "bg-lol/12 text-amber-100"
-      } ${done ? "opacity-60" : ""} ${mine ? "ring-1 ring-accent/50" : ""}`}
+      className={`flex items-center gap-1 truncate rounded-md border-l-2 px-1.5 py-0.5 text-[11px] leading-tight font-semibold ${
+        match.sport === "foot" ? "border-accent bg-foot-soft text-ink" : "border-lol bg-lol-soft text-ink"
+      } ${done ? "border-transparent font-medium" : ""} ${mine ? "ring-1 ring-accent/60 ring-inset" : ""}`}
       title={`${match.home.team.name} - ${match.away.team.name} · ${match.leagueName}`}
     >
       {live ? (
         <span className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-live" />
       ) : (
-        <span className="shrink-0 tabular-nums opacity-70">{done ? "" : timeLabel(match.startTime)}</span>
+        <span className="shrink-0 font-medium tabular-nums">{done ? "" : timeLabel(match.startTime)}</span>
       )}
       <span className="truncate">
         {match.home.team.shortName}
@@ -72,15 +73,29 @@ function MatchChip({ match }: { match: Match }) {
 function NavHeader({ title, onPrev, onNext, onToday }: { title: string; onPrev: () => void; onNext: () => void; onToday: () => void }) {
   return (
     <div className="flex items-center gap-2">
-      <h2 className="flex-1 text-lg font-bold">{title}</h2>
-      <button onClick={onToday} className="rounded-full bg-panel-2 px-3 py-1 text-sm font-medium transition-colors hover:bg-panel-3">
+      <h2 className="flex-1 font-display text-lg font-bold tracking-tight">{title}</h2>
+      <button
+        type="button"
+        onClick={onToday}
+        className="rounded-full bg-surface-2 px-3 py-1 text-sm font-semibold ring-1 ring-line transition-all hover:bg-surface-3 active:scale-95"
+      >
         Aujourd&apos;hui
       </button>
-      <button onClick={onPrev} aria-label="Précédent" className="h-8 w-8 rounded-full bg-panel-2 text-lg transition-colors hover:bg-panel-3">
-        ‹
+      <button
+        type="button"
+        onClick={onPrev}
+        aria-label="Précédent"
+        className="flex h-8 w-8 items-center justify-center rounded-full bg-surface-2 ring-1 ring-line transition-all hover:bg-surface-3 active:scale-90"
+      >
+        <ChevronLeftIcon size={16} />
       </button>
-      <button onClick={onNext} aria-label="Suivant" className="h-8 w-8 rounded-full bg-panel-2 text-lg transition-colors hover:bg-panel-3">
-        ›
+      <button
+        type="button"
+        onClick={onNext}
+        aria-label="Suivant"
+        className="flex h-8 w-8 items-center justify-center rounded-full bg-surface-2 ring-1 ring-line transition-all hover:bg-surface-3 active:scale-90"
+      >
+        <ChevronRightIcon size={16} />
       </button>
     </div>
   );
@@ -89,9 +104,9 @@ function NavHeader({ title, onPrev, onNext, onToday }: { title: string; onPrev: 
 function DayDetail({ day, matches, now }: { day: string; matches: Match[]; now: number }) {
   return (
     <section key={day} className="flex animate-fade-in flex-col gap-2">
-      <h3 className="text-sm font-bold text-muted">{dayLabel(`${day}T12:00:00`)}</h3>
+      <h3 className="text-xs font-bold tracking-wider text-muted uppercase">{dayLabel(`${day}T12:00:00`)}</h3>
       {matches.length === 0 ? (
-        <p className="rounded-xl bg-panel-2 px-4 py-6 text-center text-sm text-muted">Aucun match ce jour-là.</p>
+        <p className="rounded-xl border border-dashed border-line bg-surface-2 px-4 py-6 text-center text-sm text-muted">Aucun match ce jour-là.</p>
       ) : (
         matches.map((m) => <MatchCard key={m.id} match={m} now={now} />)
       )}
@@ -124,8 +139,8 @@ export function MonthView({ matches, now }: { matches: Match[]; now: number }) {
           setSelected(todayKey);
         }}
       />
-      <div className="overflow-hidden rounded-xl bg-panel-2">
-        <div className="grid grid-cols-7 border-b border-white/5 text-center text-xs font-semibold text-muted">
+      <div className="overflow-hidden rounded-2xl bg-surface-2 ring-1 ring-line">
+        <div className="grid grid-cols-7 border-b border-line text-center text-xs font-bold tracking-wider text-muted uppercase">
           {WEEKDAYS.map((d) => (
             <div key={d} className="py-2">
               {d}
@@ -143,13 +158,16 @@ export function MonthView({ matches, now }: { matches: Match[]; now: number }) {
               <button
                 key={k}
                 onClick={() => setSelected(k)}
-                className={`flex min-h-24 flex-col gap-1 border-r border-b border-white/5 p-1.5 text-left transition-colors [&:nth-child(7n)]:border-r-0 ${
-                  isSel ? "bg-accent/10" : "hover:bg-panel-3/60"
-                } ${outside ? "opacity-40" : ""}`}
+                type="button"
+                aria-pressed={isSel}
+                aria-label={`${d.getDate()} ${capitalize(monthFmt.format(d))}, ${list.length} match${list.length > 1 ? "s" : ""}`}
+                className={`flex min-h-24 flex-col gap-1 border-r border-b border-line p-1.5 text-left transition-colors [&:nth-child(7n)]:border-r-0 ${
+                  isSel ? "bg-accent-soft" : "hover:bg-surface-3"
+                } ${outside ? "opacity-60" : ""}`}
               >
                 <span
                   className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold ${
-                    isToday ? "bg-accent text-white" : isSel ? "text-white" : "text-muted"
+                    isToday ? "bg-accent text-on-accent" : isSel ? "text-ink" : "text-muted"
                   }`}
                 >
                   {d.getDate()}
@@ -191,13 +209,13 @@ export function WeekView({ matches, now }: { matches: Match[]; now: number }) {
           return (
             <div
               key={k}
-              className={`flex min-h-40 flex-col gap-1.5 rounded-xl p-2 ${isToday ? "bg-accent/10 ring-1 ring-accent/40" : "bg-panel-2"}`}
+              className={`flex min-h-40 flex-col gap-1.5 rounded-xl p-2 ring-1 ring-inset ${isToday ? "bg-accent-soft ring-accent/50" : "bg-surface-2 ring-line"}`}
             >
               <div className="mb-1 flex items-baseline justify-between px-0.5">
-                <span className={`text-xs font-semibold ${isToday ? "text-accent" : "text-muted"}`}>{WEEKDAYS[i]}</span>
-                <span className={`text-lg font-bold ${isToday ? "text-white" : "text-white/80"}`}>{d.getDate()}</span>
+                <span className={`text-xs font-semibold ${isToday ? "text-accent-ink" : "text-muted"}`}>{WEEKDAYS[i]}</span>
+                <span className="font-display text-lg font-bold text-ink">{d.getDate()}</span>
               </div>
-              {list.length === 0 && <span className="px-0.5 text-[11px] text-muted/60">—</span>}
+              {list.length === 0 && <span className="px-0.5 text-[11px] text-muted" aria-label="Aucun match">—</span>}
               {list.map((m) => (
                 <MatchChip key={m.id} match={m} />
               ))}

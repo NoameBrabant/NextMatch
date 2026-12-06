@@ -5,6 +5,7 @@ contextBridge.exposeInMainWorld("desktop", {
   isDesktop: true,
   notify: (title, body) => ipcRenderer.send("app:notify", { title, body }),
   changeMode: () => ipcRenderer.send("app:change-mode"),
+  setTheme: (theme) => ipcRenderer.send("app:theme", theme),
 });
 
 // Permet au CSS d'afficher la barre de titre personnalisée

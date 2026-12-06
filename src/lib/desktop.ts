@@ -3,6 +3,8 @@ export interface DesktopApi {
   isDesktop: true;
   notify: (title: string, body: string) => void;
   changeMode: () => void;
+  /** Accorde la barre de titre de la fenêtre au thème de l'app */
+  setTheme?: (theme: "light" | "dark") => void;
 }
 
 declare global {

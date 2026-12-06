@@ -34,8 +34,8 @@ export default function TeamsPage() {
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-4">
         <div>
-          <h1 className="text-3xl font-bold">Équipes</h1>
-          <p className="text-sm text-muted">
+          <h1 className="font-display text-3xl font-bold tracking-tight">Équipes</h1>
+          <p className="mt-0.5 text-sm text-muted">
             {followed.length} équipe{followed.length > 1 ? "s" : ""} suivie{followed.length > 1 ? "s" : ""}
           </p>
         </div>
@@ -48,7 +48,7 @@ export default function TeamsPage() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Rechercher une équipe…"
               aria-label="Rechercher une équipe"
-              className="w-full rounded-full bg-panel-2 py-2 pr-4 pl-10 text-sm outline-none placeholder:text-muted focus:ring-2 focus:ring-accent/60"
+              className="w-full rounded-full bg-surface-2 py-2 pr-4 pl-10 text-sm text-ink ring-1 ring-line outline-none placeholder:text-muted focus:ring-2 focus:ring-accent"
             />
           </label>
           <Filters value={sport} onChange={setSport} />
@@ -62,7 +62,7 @@ export default function TeamsPage() {
 
       {byLeague.map(({ league, teams }) => (
         <section key={league.code} className="flex flex-col gap-3">
-          <h2 className="flex items-center gap-2 text-lg font-bold">
+          <h2 className="flex items-center gap-2 font-display text-lg font-bold tracking-tight">
             {league.name} <SportBadge sport={league.sport} label={league.sport === "foot" ? "Football" : "LoL"} />
           </h2>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -70,8 +70,8 @@ export default function TeamsPage() {
               <Link
                 key={t.id}
                 href={`/equipes/${encodeURIComponent(t.id)}`}
-                className={`flex items-center gap-3 rounded-xl p-3 ring-1 transition hover:-translate-y-0.5 hover:bg-panel-3 ${
-                  isFollowed(t.id) ? "bg-accent/10 ring-accent/40" : "bg-panel-2 ring-transparent"
+                className={`flex items-center gap-3 rounded-xl p-3 ring-1 ring-inset transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-shadow ${
+                  isFollowed(t.id) ? "bg-accent-soft ring-accent/50" : "bg-surface-2 ring-line hover:bg-surface-3"
                 }`}
               >
                 <TeamLogo team={t} size={40} />

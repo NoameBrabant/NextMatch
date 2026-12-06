@@ -39,14 +39,12 @@ export function TeamView() {
   return (
     <div className="flex flex-col gap-8">
       <header
-        className={`-mx-4 -mt-6 flex items-end gap-6 px-4 pt-12 pb-6 md:-mx-8 md:px-8 ${
-          team.sport === "foot" ? "bg-gradient-to-b from-emerald-500/25 to-transparent" : "bg-gradient-to-b from-amber-400/20 to-transparent"
-        }`}
+        className={`-mx-4 -mt-6 flex items-end gap-6 px-4 pt-12 pb-6 md:-mx-8 md:px-8 ${team.sport === "foot" ? "band-foot" : "band-lol"}`}
       >
         <TeamLogo team={team} size={96} />
         <div className="flex flex-1 flex-col gap-2">
           <SportBadge sport={team.sport} label={leagueName(team.league)} />
-          <h1 className="text-4xl font-black">{team.name}</h1>
+          <h1 className="font-display text-4xl font-black tracking-tight">{team.name}</h1>
           <div>
             <FollowButton teamId={team.id} />
           </div>
@@ -54,7 +52,7 @@ export function TeamView() {
       </header>
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-bold">À venir</h2>
+        <h2 className="font-display text-lg font-bold tracking-tight">À venir</h2>
         {upcoming.length === 0 && <p className="text-sm text-muted">Aucun match programmé.</p>}
         {upcoming.slice(0, 10).map((m) => (
           <MatchCard key={m.id} match={m} now={now} />
@@ -62,7 +60,7 @@ export function TeamView() {
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-bold">Derniers résultats</h2>
+        <h2 className="font-display text-lg font-bold tracking-tight">Derniers résultats</h2>
         {past.length === 0 && <p className="text-sm text-muted">Aucun résultat récent.</p>}
         {past.slice(0, 10).map((m) => (
           <MatchCard key={m.id} match={m} />

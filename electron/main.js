@@ -2,7 +2,7 @@
 // - une petite fenêtre de lancement pour choisir le mode (démo / vraies données)
 // - le serveur Next.js tourne en arrière-plan, invisible
 // - fermer la fenêtre garde l'app dans la zone de notification pour les alertes
-const { app, BrowserWindow, Tray, Menu, ipcMain, shell, nativeImage, Notification, dialog } = require("electron");
+const { app, BrowserWindow, Tray, Menu, ipcMain, shell, nativeImage, Notification, dialog, nativeTheme } = require("electron");
 const path = require("node:path");
 const fs = require("node:fs");
 const net = require("node:net");
@@ -15,6 +15,13 @@ const APP_NAME = "NextMatch";
 const PREFERRED_PORT = 47821;
 const ASSETS = path.join(__dirname, "assets");
 const ICON = path.join(ASSETS, "icon.png");
+
+// Couleurs de la fenêtre selon le thème (jour / nuit), accordées à la palette de l'app
+const THEME_COLORS = {
+  light: { background: "#dddcdc", window: "#fcf9f8", symbol: "#2f243a" },
+  dark: { background: "#2f243a", window: "#2f243a", symbol: "#bebbbb" },
+};
+const systemTheme = () => (nativeTheme.shouldUseDarkColors ? "dark" : "light");
 
 // Le dossier de données garde l'ancien nom (%APPDATA%\calendrier-sport) : la clé,
 // les réglages et les équipes suivies sont conservés après le renommage en NextMatch.
@@ -147,7 +154,7 @@ function showLauncher() {
     resizable: false,
     maximizable: false,
     frame: false,
-    backgroundColor: "#15161c",
+    backgroundColor: THEME_COLORS[systemTheme()].window,
     title: APP_NAME,
     icon: ICON,
     show: false,
@@ -172,12 +179,16 @@ function createMainWindow(url) {
     height: 820,
     minWidth: 900,
     minHeight: 600,
-    backgroundColor: "#0d0e12",
+    backgroundColor: THEME_COLORS[systemTheme()].background,
     title: APP_NAME,
     icon: ICON,
     show: false,
     titleBarStyle: "hidden",
-    titleBarOverlay: { color: "#0d0e12", symbolColor: "#9097a6", height: 36 },
+    titleBarOverlay: {
+      color: THEME_COLORS[systemTheme()].background,
+      symbolColor: THEME_COLORS[systemTheme()].symbol,
+      height: 36,
+    },
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       // Les alertes doivent continuer à tourner quand la fenêtre est cachée
@@ -283,6 +294,19 @@ ipcMain.on("app:notify", (_e, payload) => {
 });
 
 ipcMain.on("app:change-mode", showLauncher);
+
+// La page signale son thème (jour / nuit) : la barre de titre suit
+ipcMain.on("app:theme", (e, theme) => {
+  const win = BrowserWindow.fromWebContents(e.sender);
+  const colors = THEME_COLORS[theme === "dark" ? "dark" : "light"];
+  if (!win || win.isDestroyed()) return;
+  win.setBackgroundColor(colors.background);
+  try {
+    win.setTitleBarOverlay({ color: colors.background, symbolColor: colors.symbol, height: 36 });
+  } catch {
+    // Pas de barre de titre superposée sur cette plateforme
+  }
+});
 
 // --- Démarrage ----------------------------------------------------------------
 if (!app.requestSingleInstanceLock()) {

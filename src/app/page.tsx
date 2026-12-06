@@ -11,6 +11,7 @@ import { useNow } from "@/components/useNow";
 import { MatchListSkeleton, Skeleton } from "@/components/Skeleton";
 import { MonthView, WeekView } from "@/components/CalendarGrid";
 import { useStored } from "@/lib/storage";
+import { Segmented } from "@/components/Segmented";
 
 type View = "list" | "week" | "month";
 const VIEWS: { value: View; label: string }[] = [
@@ -21,6 +22,10 @@ const VIEWS: { value: View; label: string }[] = [
 import { groupByDay, dayLabel, timeLabel, untilLabel } from "@/lib/format";
 
 const HORIZON_DAYS = 30;
+const SCOPES: { value: "mine" | "all"; label: string }[] = [
+  { value: "mine", label: "Mes équipes" },
+  { value: "all", label: "Toutes les ligues" },
+];
 
 export default function CalendarPage() {
   const { loading, myMatches, matches, followed } = useApp();
@@ -54,43 +59,21 @@ export default function CalendarPage() {
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold">Calendrier</h1>
-          <p className="text-sm text-muted">
+          <h1 className="font-display text-3xl font-bold tracking-tight">Calendrier</h1>
+          <p className="mt-0.5 text-sm text-muted">
             {view === "list" ? `Les ${HORIZON_DAYS} prochains jours` : "Navigue dans le calendrier, clique un jour"}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <div className="flex rounded-full bg-panel-2 p-1 text-sm" role="tablist" aria-label="Affichage">
-            {VIEWS.map((v) => (
-              <button
-                key={v.value}
-                role="tab"
-                aria-selected={view === v.value}
-                onClick={() => setView(v.value)}
-                className={`rounded-full px-3 py-1 font-medium transition-colors ${view === v.value ? "bg-accent text-white" : "text-muted hover:text-white"}`}
-              >
-                {v.label}
-              </button>
-            ))}
-          </div>
-          <div className="flex rounded-full bg-panel-2 p-1 text-sm">
-            {(["mine", "all"] as const).map((s) => (
-              <button
-                key={s}
-                onClick={() => setScope(s)}
-                className={`rounded-full px-3 py-1 font-medium transition-colors ${scope === s ? "bg-panel-3 text-white" : "text-muted hover:text-white"}`}
-              >
-                {s === "mine" ? "Mes équipes" : "Toutes les ligues"}
-              </button>
-            ))}
-          </div>
+          <Segmented options={VIEWS} value={view} onChange={setView} label="Affichage" />
+          <Segmented options={SCOPES} value={scope} onChange={setScope} label="Équipes affichées" />
           <Filters value={sport} onChange={setSport} />
         </div>
       </header>
 
       {loading || !now ? (
         <div className="flex flex-col gap-6">
-          <Skeleton className="h-44 w-full rounded-2xl" />
+          <Skeleton className="h-48 w-full rounded-2xl" />
           <MatchListSkeleton count={3} />
         </div>
       ) : scope === "mine" && followed.length === 0 ? (
@@ -123,29 +106,30 @@ export default function CalendarPage() {
 
           {next && (
             <section
-              className={`relative overflow-hidden rounded-2xl p-6 ${
-                next.sport === "foot"
-                  ? "bg-gradient-to-br from-emerald-500/30 via-panel-2 to-panel-2"
-                  : "bg-gradient-to-br from-amber-400/25 via-panel-2 to-panel-2"
-              }`}
+              aria-label="Prochain match"
+              className={`relative overflow-hidden rounded-2xl p-6 ring-1 ring-line ${next.sport === "foot" ? "hero-foot" : "hero-lol"}`}
             >
-              <div className="mb-4 flex items-center justify-between">
-                <div className="text-xs font-bold tracking-wider text-white/70 uppercase">Prochain match</div>
+              <div className="mb-5 flex items-center justify-between">
+                <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-ink uppercase">
+                  <span className="h-1.5 w-1.5 rounded-full bg-accent" /> Prochain match
+                </div>
                 <SportBadge sport={next.sport} label={next.leagueName} />
               </div>
               <div className="flex items-center justify-between gap-4">
                 <div className="flex flex-1 flex-col items-center gap-2 text-center">
                   <TeamLogo team={next.home.team} size={64} />
-                  <span className="font-semibold">{next.home.team.name}</span>
+                  <span className="font-display font-semibold">{next.home.team.name}</span>
                 </div>
                 <div className="flex flex-col items-center">
-                  <span className="text-3xl font-bold tabular-nums">{timeLabel(next.startTime)}</span>
-                  <span className="text-sm text-white/70">{dayLabel(next.startTime)}</span>
-                  <span className="mt-1 rounded-full bg-black/30 px-3 py-0.5 text-xs">{untilLabel(next.startTime, now)}</span>
+                  <span className="font-display text-4xl font-bold tracking-tight tabular-nums">{timeLabel(next.startTime)}</span>
+                  <span className="text-sm font-medium text-ink/80">{dayLabel(next.startTime)}</span>
+                  <span className="mt-2 rounded-full bg-accent px-3 py-0.5 text-xs font-bold text-on-accent">
+                    {untilLabel(next.startTime, now)}
+                  </span>
                 </div>
                 <div className="flex flex-1 flex-col items-center gap-2 text-center">
                   <TeamLogo team={next.away.team} size={64} />
-                  <span className="font-semibold">{next.away.team.name}</span>
+                  <span className="font-display font-semibold">{next.away.team.name}</span>
                 </div>
               </div>
             </section>
@@ -153,7 +137,9 @@ export default function CalendarPage() {
 
           {days.map((d) => (
             <section key={d.key} className="flex flex-col gap-2">
-              <h2 className="sticky top-0 z-10 bg-panel py-1 text-sm font-bold text-muted">{d.label}</h2>
+              <h2 className="sticky top-0 z-10 bg-surface/95 py-1.5 text-xs font-bold tracking-wider text-muted uppercase backdrop-blur">
+                {d.label}
+              </h2>
               {d.items.map((m) => (
                 <MatchCard key={m.id} match={m} now={now} />
               ))}

@@ -10,11 +10,12 @@ import { groupByDay } from "@/lib/format";
 import { useNow } from "@/components/useNow";
 import { MatchListSkeleton } from "@/components/Skeleton";
 import type { Match, Team } from "@/lib/types";
+import { Segmented } from "@/components/Segmented";
 
-const PERIODS = [
-  { days: 7, label: "7 jours" },
-  { days: 30, label: "30 jours" },
-  { days: 365, label: "Saison" },
+const PERIODS: { value: number; label: string }[] = [
+  { value: 7, label: "7 jours" },
+  { value: 30, label: "30 jours" },
+  { value: 365, label: "Saison" },
 ];
 
 type Result = "V" | "N" | "D";
@@ -28,9 +29,9 @@ function resultFor(team: Team, m: Match): Result {
 }
 
 const RESULT_STYLE: Record<Result, string> = {
-  V: "bg-foot text-black",
-  N: "bg-panel-3 text-white",
-  D: "bg-live text-white",
+  V: "bg-win text-on-win",
+  N: "bg-surface-3 text-ink ring-1 ring-line ring-inset",
+  D: "bg-live text-on-live",
 };
 
 export default function RecapPage() {
@@ -63,21 +64,11 @@ export default function RecapPage() {
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold">Récap</h1>
-          <p className="text-sm text-muted">Les résultats de tes équipes</p>
+          <h1 className="font-display text-3xl font-bold tracking-tight">Récap</h1>
+          <p className="mt-0.5 text-sm text-muted">Les résultats de tes équipes</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <div className="flex rounded-full bg-panel-2 p-1 text-sm">
-            {PERIODS.map((p) => (
-              <button
-                key={p.days}
-                onClick={() => setPeriod(p.days)}
-                className={`rounded-full px-3 py-1 font-medium transition-colors ${period === p.days ? "bg-panel-3 text-white" : "text-muted hover:text-white"}`}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
+          <Segmented options={PERIODS} value={period} onChange={setPeriod} label="Période" />
           <Filters value={sport} onChange={setSport} />
         </div>
       </header>
@@ -95,7 +86,7 @@ export default function RecapPage() {
           {form.length > 0 && (
             <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {form.map(({ team, last, wins, played }) => (
-                <div key={team.id} className="flex items-center gap-3 rounded-xl bg-panel-2 p-3">
+                <div key={team.id} className="flex items-center gap-3 rounded-xl bg-surface-2 p-3 ring-1 ring-line">
                   <TeamLogo team={team} size={40} />
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-semibold">{team.name}</div>
@@ -108,7 +99,8 @@ export default function RecapPage() {
                     {last.map((r, i) => (
                       <span
                         key={i}
-                        className={`flex h-6 w-6 items-center justify-center rounded text-xs font-bold ${RESULT_STYLE[r]}`}
+                        className={`flex h-6 w-6 items-center justify-center rounded-md text-xs font-bold ${RESULT_STYLE[r]}`}
+                        title={r === "V" ? "Victoire" : r === "D" ? "Défaite" : "Nul"}
                       >
                         {r}
                       </span>
@@ -124,7 +116,9 @@ export default function RecapPage() {
           ) : (
             groupByDay(inPeriod).map((d) => (
               <section key={d.key} className="flex flex-col gap-2">
-                <h2 className="sticky top-0 z-10 bg-panel py-1 text-sm font-bold text-muted">{d.label}</h2>
+                <h2 className="sticky top-0 z-10 bg-surface/95 py-1.5 text-xs font-bold tracking-wider text-muted uppercase backdrop-blur">
+                  {d.label}
+                </h2>
                 {d.items.map((m) => (
                   <MatchCard key={m.id} match={m} />
                 ))}
