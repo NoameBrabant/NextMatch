@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useApp } from "./AppProvider";
 import { readStoredOnce, writeStored } from "@/lib/storage";
-import type { Match } from "@/lib/types";
+import { eventTitle as title, isSession, type CalendarEvent } from "@/lib/events";
 import { timeLabel } from "@/lib/format";
 import { getDesktop } from "@/lib/desktop";
 import { BellIcon, CloseIcon } from "./Icons";
@@ -13,11 +13,7 @@ const CHECK_MS = 30 * 1000;
 /** Durée d'affichage d'une bannière dans l'app */
 const TOAST_MS = 15 * 1000;
 
-function title(m: Match) {
-  return `${m.home.team.shortName} vs ${m.away.team.shortName}`;
-}
-
-async function showSystemNotification(m: Match, body: string) {
+async function showSystemNotification(m: CalendarEvent, body: string) {
   // App de bureau : notification Windows native, même fenêtre fermée
   const desktop = getDesktop();
   if (desktop) return desktop.notify(title(m), body);
@@ -25,7 +21,7 @@ async function showSystemNotification(m: Match, body: string) {
   if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
   const options: NotificationOptions = {
     body,
-    icon: m.home.team.logo ?? "/icon.svg",
+    icon: (isSession(m) ? null : m.home.team.logo) ?? "/icon.svg",
     tag: m.id,
   };
   // Le service worker permet d'afficher la notif aussi sur mobile / app installée
@@ -39,7 +35,7 @@ async function showSystemNotification(m: Match, body: string) {
  * et prévient l'utilisateur (notification système + bannière dans l'app).
  */
 export function Notifier() {
-  const { myMatches, alerts } = useApp();
+  const { myMatches, mySessions, alerts } = useApp();
   const [toasts, setToasts] = useState<{ id: string; text: string }[]>([]);
 
   useEffect(() => {
@@ -54,7 +50,7 @@ export function Notifier() {
     const check = () => {
       const now = Date.now();
       const notified = new Set(readStoredOnce<string[]>(NOTIFIED_KEY, []));
-      const due = myMatches.filter((m) => {
+      const due = [...myMatches, ...mySessions].filter((m) => {
         if (m.status !== "upcoming" || notified.has(m.id)) return false;
         const start = new Date(m.startTime).getTime();
         return start - alerts.leadMinutes * 60_000 <= now && start > now - 5 * 60_000;
@@ -62,7 +58,9 @@ export function Notifier() {
       if (!due.length) return;
 
       for (const m of due) {
-        const body = `${m.leagueName} · début à ${timeLabel(m.startTime)}`;
+        const body = isSession(m)
+          ? `Formule 1 · ${m.name} à ${timeLabel(m.startTime)}`
+          : `${m.leagueName} · début à ${timeLabel(m.startTime)}`;
         showSystemNotification(m, body);
         notified.add(m.id);
       }
@@ -74,7 +72,7 @@ export function Notifier() {
     check();
     const id = setInterval(check, CHECK_MS);
     return () => clearInterval(id);
-  }, [myMatches, alerts]);
+  }, [myMatches, mySessions, alerts]);
 
   const dismiss = (id: string) => setToasts((all) => all.filter((x) => x.id !== id));
 

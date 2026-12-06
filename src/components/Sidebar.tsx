@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useApp } from "./AppProvider";
 import { TeamLogo } from "./TeamLogo";
 import { ThemeToggle } from "./ThemeToggle";
+import { SPORT_LABEL } from "./SportBadge";
 import { CalendarIcon, ChartIcon, PlusIcon, SettingsIcon, StarIcon } from "./Icons";
 
 const NAV = [
@@ -109,7 +110,7 @@ export function SidebarShell({ pathname }: { pathname: string | null }) {
                     <div className="min-w-0">
                       <div className="truncate text-sm font-semibold">{t.name}</div>
                       <div className="text-xs text-muted">
-                        {t.sport === "foot" ? "Football" : "LoL"} · {t.league}
+                        {t.sport === "f1" ? (t.kind === "constructor" ? "F1 · Écurie" : "F1 · Pilote") : `${SPORT_LABEL[t.sport]} · ${t.league}`}
                       </div>
                     </div>
                   </Link>

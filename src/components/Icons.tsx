@@ -133,3 +133,18 @@ export const InfoIcon = (p: IconProps) => (
     <path d="M12 16v-4M12 8h.01" />
   </Svg>
 );
+
+export const FlagIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4 22V4" />
+    <path d="M4 4h16l-2.5 4.5L20 13H4" />
+    <path d="M8 4v9M12 4v9M16 4v9M4 8.5h14.5" strokeWidth={1.25} />
+  </Svg>
+);
+
+export const TrophyIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z" />
+    <path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3" />
+  </Svg>
+);

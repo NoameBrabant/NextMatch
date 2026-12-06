@@ -6,29 +6,32 @@ import { useApp } from "@/components/AppProvider";
 import { Filters, type SportFilter } from "@/components/Filters";
 import { TeamLogo } from "@/components/TeamLogo";
 import { FollowButton } from "@/components/FollowButton";
-import { SportBadge } from "@/components/SportBadge";
+import { SPORT_LABEL, SportBadge } from "@/components/SportBadge";
+import type { League, Team } from "@/lib/types";
 import { ALL_LEAGUES } from "@/lib/leagues";
 import { TeamGridSkeleton } from "@/components/Skeleton";
 import { SearchIcon } from "@/components/Icons";
 
 export default function TeamsPage() {
-  const { loading, teams, followed, isFollowed } = useApp();
+  const { loading, teams, f1, followed, isFollowed } = useApp();
   const [sport, setSport] = useState<SportFilter>("all");
   const [query, setQuery] = useState("");
 
   const byLeague = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return ALL_LEAGUES.filter((l) => sport === "all" || l.sport === sport)
-      .map((l) => ({
-        league: l,
-        teams: teams.filter(
-          (t) =>
-            t.league === l.code &&
-            (!q || t.name.toLowerCase().includes(q) || t.shortName.toLowerCase().includes(q)),
-        ),
-      }))
-      .filter((g) => g.teams.length > 0);
-  }, [teams, sport, query]);
+    const match = (t: Team) => !q || t.name.toLowerCase().includes(q) || t.shortName.toLowerCase().includes(q);
+    const groups: { league: League; label: string; teams: Team[] }[] = ALL_LEAGUES.filter(
+      (l) => sport === "all" || l.sport === sport,
+    ).map((l) => ({ league: l, label: SPORT_LABEL[l.sport], teams: teams.filter((t) => t.league === l.code && match(t)) }));
+    // F1 : pilotes et écuries, à part des ligues
+    if (sport === "all" || sport === "f1") {
+      groups.push(
+        { league: { code: "F1-drivers", name: "Pilotes de F1", sport: "f1" }, label: "Pilotes", teams: f1.drivers.filter(match) },
+        { league: { code: "F1-teams", name: "Écuries de F1", sport: "f1" }, label: "Écuries", teams: f1.constructors.filter(match) },
+      );
+    }
+    return groups.filter((g) => g.teams.length > 0);
+  }, [teams, f1.drivers, f1.constructors, sport, query]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -60,10 +63,10 @@ export default function TeamsPage() {
         <p className="text-muted">Aucune équipe ne correspond à « {query.trim()} ».</p>
       )}
 
-      {byLeague.map(({ league, teams }) => (
+      {byLeague.map(({ league, label, teams }) => (
         <section key={league.code} className="flex flex-col gap-3">
           <h2 className="flex items-center gap-2 font-display text-lg font-bold tracking-tight">
-            {league.name} <SportBadge sport={league.sport} label={league.sport === "foot" ? "Football" : "LoL"} />
+            {league.name} <SportBadge sport={league.sport} label={label} />
           </h2>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {teams.map((t) => (
@@ -75,7 +78,15 @@ export default function TeamsPage() {
                 }`}
               >
                 <TeamLogo team={t} size={40} />
-                <span className="min-w-0 flex-1 truncate text-sm font-semibold">{t.name}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-semibold">{t.name}</span>
+                  {t.kind === "driver" && (
+                    <span className="block truncate text-xs text-muted">
+                      {t.number != null && `n° ${t.number} · `}
+                      {f1.constructors.find((c) => c.id === t.teamId)?.name ?? "F1"}
+                    </span>
+                  )}
+                </span>
                 <FollowButton teamId={t.id} compact />
               </Link>
             ))}

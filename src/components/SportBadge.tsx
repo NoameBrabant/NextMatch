@@ -1,15 +1,26 @@
 import type { Sport } from "@/lib/types";
-import { BallIcon, GamepadIcon } from "./Icons";
+import { BallIcon, FlagIcon, GamepadIcon } from "./Icons";
+
+export const SPORT_LABEL: Record<Sport, string> = { foot: "Football", lol: "LoL", f1: "F1" };
+
+/** Classes de couleur (fond doux + texte) propres à chaque sport */
+export const SPORT_TONE: Record<Sport, string> = {
+  foot: "bg-foot-soft text-foot",
+  lol: "bg-lol-soft text-lol",
+  f1: "bg-f1-soft text-f1",
+};
+
+export function SportIcon({ sport, size = 14, className }: { sport: Sport; size?: number; className?: string }) {
+  const Icon = sport === "foot" ? BallIcon : sport === "lol" ? GamepadIcon : FlagIcon;
+  return <Icon size={size} strokeWidth={2.25} className={className} />;
+}
 
 export function SportBadge({ sport, label }: { sport: Sport; label: string }) {
-  const Icon = sport === "foot" ? BallIcon : GamepadIcon;
   return (
     <span
-      className={`inline-flex w-fit items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-semibold tracking-wide uppercase ${
-        sport === "foot" ? "bg-foot-soft text-foot" : "bg-lol-soft text-lol"
-      }`}
+      className={`inline-flex w-fit items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-semibold tracking-wide uppercase ${SPORT_TONE[sport]}`}
     >
-      <Icon size={12} strokeWidth={2.25} /> {label}
+      <SportIcon sport={sport} size={12} /> {label}
     </span>
   );
 }

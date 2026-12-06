@@ -9,13 +9,14 @@ import { SportBadge } from "@/components/SportBadge";
 import { useNow } from "@/components/useNow";
 import { leagueName } from "@/lib/leagues";
 import { MatchListSkeleton, Skeleton } from "@/components/Skeleton";
+import { F1TeamView } from "./F1TeamView";
 
 export function TeamView() {
   const params = useParams<{ id: string }>();
   const id = decodeURIComponent(params.id);
-  const { loading, teams, matches } = useApp();
+  const { loading, allTeams, matches } = useApp();
   const now = useNow();
-  const team = teams.find((t) => t.id === id);
+  const team = allTeams.find((t) => t.id === id);
 
   if (loading)
     return (
@@ -31,6 +32,7 @@ export function TeamView() {
       </div>
     );
   if (!team) return <p className="text-muted">Équipe introuvable.</p>;
+  if (team.sport === "f1") return <F1TeamView team={team} now={now} />;
 
   const games = matches.filter((m) => m.home.team.id === id || m.away.team.id === id);
   const upcoming = games.filter((m) => m.status !== "finished").sort((a, b) => a.startTime.localeCompare(b.startTime));

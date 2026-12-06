@@ -32,6 +32,8 @@
   --foot-soft: color-mix(in srgb, var(--coral) 22%, transparent);
   --lol: var(--violet);
   --lol-soft: color-mix(in srgb, var(--violet) 13%, transparent);
+  --f1: var(--plum);
+  --f1-soft: color-mix(in srgb, var(--plum) 10%, transparent);
   --live: #a8392f;
   --on-live: #fff;
   --win: #3d6a4c;
@@ -59,6 +61,8 @@
   --foot-soft: color-mix(in srgb, var(--coral) 22%, transparent);
   --lol: color-mix(in srgb, var(--grey) 55%, #fff);
   --lol-soft: color-mix(in srgb, var(--grey) 16%, transparent);
+  --f1: color-mix(in srgb, var(--peach) 35%, #fff);
+  --f1-soft: color-mix(in srgb, var(--peach) 14%, transparent);
   --live: #f5a197;
   --on-live: var(--plum);
   --win: #a6cdb0;
@@ -85,6 +89,8 @@
   --color-foot-soft: var(--foot-soft);
   --color-lol: var(--lol);
   --color-lol-soft: var(--lol-soft);
+  --color-f1: var(--f1);
+  --color-f1-soft: var(--f1-soft);
   --color-live: var(--live);
   --color-on-live: var(--on-live);
   --color-win: var(--win);
@@ -138,6 +144,24 @@ html.theme-anim * {
     radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--grey) 18%, transparent), transparent 60%),
     radial-gradient(90% 120% at 100% 100%, color-mix(in srgb, var(--coral) 14%, transparent), transparent 55%),
     var(--surface-2);
+}
+.hero-f1 {
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--plum) 16%, transparent), transparent 60%),
+    radial-gradient(90% 120% at 100% 100%, color-mix(in srgb, var(--coral) 20%, transparent), transparent 55%),
+    var(--surface-2);
+}
+.dark .hero-f1 {
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--peach) 14%, transparent), transparent 60%),
+    radial-gradient(90% 120% at 100% 100%, color-mix(in srgb, var(--coral) 18%, transparent), transparent 55%),
+    var(--surface-2);
+}
+.band-f1 {
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--plum) 14%, transparent), transparent);
+}
+.dark .band-f1 {
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--peach) 12%, transparent), transparent);
 }
 .band-foot {
   background: linear-gradient(to bottom, color-mix(in srgb, var(--coral) 28%, transparent), transparent);

@@ -2,7 +2,7 @@
 
 import type { Sport } from "@/lib/types";
 import { Segmented } from "./Segmented";
-import { BallIcon, GamepadIcon } from "./Icons";
+import { BallIcon, FlagIcon, GamepadIcon } from "./Icons";
 
 export type SportFilter = "all" | Sport;
 
@@ -21,6 +21,14 @@ const OPTIONS: { value: SportFilter; label: React.ReactNode }[] = [
     label: (
       <>
         <GamepadIcon size={14} /> LoL
+      </>
+    ),
+  },
+  {
+    value: "f1",
+    label: (
+      <>
+        <FlagIcon size={14} /> F1
       </>
     ),
   },

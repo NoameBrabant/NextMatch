@@ -1,9 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { Match } from "@/lib/types";
+import { isSession, SESSION_SHORT, type CalendarEvent } from "@/lib/events";
 import { dayKey, dayLabel, timeLabel } from "@/lib/format";
-import { MatchCard } from "./MatchCard";
+import { EventCard } from "./EventCard";
 import { useApp } from "./AppProvider";
 import { ChevronLeftIcon, ChevronRightIcon } from "./Icons";
 
@@ -31,9 +31,9 @@ function capitalize(s: string) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-function useByDay(matches: Match[]) {
+function useByDay(matches: CalendarEvent[]) {
   return useMemo(() => {
-    const map = new Map<string, Match[]>();
+    const map = new Map<string, CalendarEvent[]>();
     for (const m of [...matches].sort((a, b) => a.startTime.localeCompare(b.startTime))) {
       const k = dayKey(m.startTime);
       if (!map.has(k)) map.set(k, []);
@@ -43,9 +43,10 @@ function useByDay(matches: Match[]) {
   }, [matches]);
 }
 
-/** Petite pastille de match dans une case du calendrier */
-function MatchChip({ match }: { match: Match }) {
+/** Petite pastille d'événement dans une case du calendrier */
+function MatchChip({ match }: { match: CalendarEvent }) {
   const { isFollowed } = useApp();
+  if (isSession(match)) return <SessionChip session={match} mine={match.participants.some(isFollowed)} />;
   const mine = isFollowed(match.home.team.id) || isFollowed(match.away.team.id);
   const done = match.status === "finished";
   const live = match.status === "live";
@@ -65,6 +66,30 @@ function MatchChip({ match }: { match: Match }) {
         {match.home.team.shortName}
         {done ? ` ${match.home.score ?? ""}-${match.away.score ?? ""} ` : " - "}
         {match.away.team.shortName}
+      </span>
+    </div>
+  );
+}
+
+function SessionChip({ session, mine }: { session: Extract<CalendarEvent, { sport: "f1" }>; mine: boolean }) {
+  const done = session.status === "finished";
+  const live = session.status === "live";
+  const winner = done ? session.results?.[0]?.driver.shortName : null;
+  return (
+    <div
+      className={`flex items-center gap-1 truncate rounded-md border-l-2 border-f1 bg-f1-soft px-1.5 py-0.5 text-[11px] leading-tight font-semibold text-ink ${
+        done ? "border-transparent font-medium" : ""
+      } ${mine ? "ring-1 ring-accent/60 ring-inset" : ""}`}
+      title={`${session.grandPrix} · ${session.name}`}
+    >
+      {live ? (
+        <span className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-live" />
+      ) : (
+        !done && <span className="shrink-0 font-medium tabular-nums">{timeLabel(session.startTime)}</span>
+      )}
+      <span className="truncate">
+        F1 {SESSION_SHORT[session.type]}
+        {winner ? ` · ${winner}` : ""}
       </span>
     </div>
   );
@@ -101,20 +126,20 @@ function NavHeader({ title, onPrev, onNext, onToday }: { title: string; onPrev: 
   );
 }
 
-function DayDetail({ day, matches, now }: { day: string; matches: Match[]; now: number }) {
+function DayDetail({ day, matches, now }: { day: string; matches: CalendarEvent[]; now: number }) {
   return (
     <section key={day} className="flex animate-fade-in flex-col gap-2">
       <h3 className="text-xs font-bold tracking-wider text-muted uppercase">{dayLabel(`${day}T12:00:00`)}</h3>
       {matches.length === 0 ? (
         <p className="rounded-xl border border-dashed border-line bg-surface-2 px-4 py-6 text-center text-sm text-muted">Aucun match ce jour-là.</p>
       ) : (
-        matches.map((m) => <MatchCard key={m.id} match={m} now={now} />)
+        matches.map((m) => <EventCard key={m.id} event={m} now={now} />)
       )}
     </section>
   );
 }
 
-export function MonthView({ matches, now }: { matches: Match[]; now: number }) {
+export function MonthView({ matches, now }: { matches: CalendarEvent[]; now: number }) {
   const today = useMemo(() => new Date(now), [now]);
   const [cursor, setCursor] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
   const [selected, setSelected] = useState(() => dayKey(today.toISOString()));
@@ -186,7 +211,7 @@ export function MonthView({ matches, now }: { matches: Match[]; now: number }) {
   );
 }
 
-export function WeekView({ matches, now }: { matches: Match[]; now: number }) {
+export function WeekView({ matches, now }: { matches: CalendarEvent[]; now: number }) {
   const today = useMemo(() => new Date(now), [now]);
   const [start, setStart] = useState(() => startOfWeek(today));
   const byDay = useByDay(matches);

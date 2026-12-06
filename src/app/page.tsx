@@ -2,11 +2,12 @@
 
 import { useMemo, useState } from "react";
 import { useApp } from "@/components/AppProvider";
-import { MatchCard } from "@/components/MatchCard";
+import { EventCard } from "@/components/EventCard";
+import { isSession, type CalendarEvent } from "@/lib/events";
 import { Filters, type SportFilter } from "@/components/Filters";
 import { EmptyState } from "@/components/EmptyState";
 import { TeamLogo } from "@/components/TeamLogo";
-import { SportBadge } from "@/components/SportBadge";
+import { SportBadge, SportIcon } from "@/components/SportBadge";
 import { useNow } from "@/components/useNow";
 import { MatchListSkeleton, Skeleton } from "@/components/Skeleton";
 import { MonthView, WeekView } from "@/components/CalendarGrid";
@@ -28,28 +29,30 @@ const SCOPES: { value: "mine" | "all"; label: string }[] = [
 ];
 
 export default function CalendarPage() {
-  const { loading, myMatches, matches, followed } = useApp();
+  const { loading, myMatches, matches, mySessions, f1, followed } = useApp();
   const [sport, setSport] = useState<SportFilter>("all");
   const [scope, setScope] = useState<"mine" | "all">("mine");
   const [view, setView] = useStored<View>("cs:view", "list");
   const now = useNow();
 
-  // Vues grille : tous les matchs (passés compris) de la sélection
-  const gridMatches = useMemo(
-    () => (scope === "mine" ? myMatches : matches).filter((m) => sport === "all" || m.sport === sport),
-    [myMatches, matches, scope, sport],
+  // Matchs et séances F1 de la sélection
+  const source = useMemo<CalendarEvent[]>(
+    () => (scope === "mine" ? [...myMatches, ...mySessions] : [...matches, ...f1.sessions]),
+    [myMatches, mySessions, matches, f1.sessions, scope],
   );
+
+  // Vues grille : tous les événements (passés compris) de la sélection
+  const gridMatches = useMemo(() => source.filter((m) => sport === "all" || m.sport === sport), [source, sport]);
 
   const upcoming = useMemo(() => {
     if (!now) return [];
-    const source = scope === "mine" ? myMatches : matches;
     const limit = now + HORIZON_DAYS * 86_400_000;
     return source
       .filter((m) => m.status !== "finished")
       .filter((m) => sport === "all" || m.sport === sport)
       .filter((m) => new Date(m.startTime).getTime() <= limit)
       .sort((a, b) => a.startTime.localeCompare(b.startTime));
-  }, [myMatches, matches, scope, sport, now]);
+  }, [source, sport, now]);
 
   const next = upcoming.find((m) => m.status === "upcoming");
   const live = upcoming.filter((m) => m.status === "live");
@@ -79,7 +82,7 @@ export default function CalendarPage() {
       ) : scope === "mine" && followed.length === 0 ? (
         <EmptyState
           title="Choisis tes équipes"
-          text="Suis tes clubs de foot et tes équipes LoL préférés pour voir leurs prochains matchs ici et être prévenu avant le coup d'envoi."
+          text="Suis tes clubs de foot, tes équipes LoL, tes pilotes et écuries de F1 pour voir leurs prochains matchs ici et être prévenu avant le coup d'envoi."
           cta={{ href: "/equipes", label: "Choisir des équipes" }}
         />
       ) : view === "month" ? (
@@ -99,12 +102,43 @@ export default function CalendarPage() {
                 <span className="h-2 w-2 animate-pulse rounded-full bg-live" /> En direct
               </h2>
               {live.map((m) => (
-                <MatchCard key={m.id} match={m} now={now} />
+                <EventCard key={m.id} event={m} now={now} />
               ))}
             </section>
           )}
 
-          {next && (
+          {next && isSession(next) && (
+            <section aria-label="Prochaine séance" className="relative overflow-hidden rounded-2xl p-6 ring-1 ring-line hero-f1">
+              <div className="mb-5 flex items-center justify-between">
+                <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-ink uppercase">
+                  <span className="h-1.5 w-1.5 rounded-full bg-accent" /> Prochaine séance
+                </div>
+                <SportBadge sport="f1" label={`Manche ${next.round}`} />
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-6">
+                <div className="flex min-w-0 items-center gap-4">
+                  <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-f1-soft text-f1 ring-1 ring-line">
+                    <SportIcon sport="f1" size={30} />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="font-display text-2xl font-bold tracking-tight">{next.name}</div>
+                    <div className="truncate text-sm font-medium text-ink/80">
+                      {next.grandPrix} · {next.circuit}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex flex-col items-center">
+                  <span className="font-display text-4xl font-bold tracking-tight tabular-nums">{timeLabel(next.startTime)}</span>
+                  <span className="text-sm font-medium text-ink/80">{dayLabel(next.startTime)}</span>
+                  <span className="mt-2 rounded-full bg-accent px-3 py-0.5 text-xs font-bold text-on-accent">
+                    {untilLabel(next.startTime, now)}
+                  </span>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {next && !isSession(next) && (
             <section
               aria-label="Prochain match"
               className={`relative overflow-hidden rounded-2xl p-6 ring-1 ring-line ${next.sport === "foot" ? "hero-foot" : "hero-lol"}`}
@@ -141,7 +175,7 @@ export default function CalendarPage() {
                 {d.label}
               </h2>
               {d.items.map((m) => (
-                <MatchCard key={m.id} match={m} now={now} />
+                <EventCard key={m.id} event={m} now={now} />
               ))}
             </section>
           ))}
