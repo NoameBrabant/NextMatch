@@ -12,7 +12,25 @@ Fonctionnalités :
 - 📊 **Récap** : les derniers résultats et la forme (V / N / D) de chaque équipe
 - 🔔 **Alertes** : notification du navigateur 5, 15, 30 ou 60 min avant le début d'un match
 
-## Démarrer
+## Application de bureau Windows (façon Discord)
+
+Double-clique sur **`Installer Calendrier Sport.bat`**. Il installe les dépendances, construit l'application puis lance son installeur (`dist\CalendrierSport-Setup-x.y.z.exe`). Une fois installée, l'app a son raccourci sur le bureau et dans le menu Démarrer. Il faut [Node.js](https://nodejs.org/fr/download) (version LTS) pour la construire, pas pour l'utiliser.
+
+- Au lancement, une petite fenêtre permet de choisir le **mode démo** ou les **vraies données** (clé football-data.org). Coche « Lancer directement la prochaine fois » pour ne plus la voir ; tu peux changer de mode depuis la page Alertes ou l'icône près de l'horloge.
+- Fermer la fenêtre garde l'app active dans la zone de notification, pour recevoir les alertes. Clic droit sur l'icône → Quitter pour l'arrêter.
+- `dist\CalendrierSport-Portable-x.y.z.exe` est une version sans installation.
+
+Commandes utiles :
+
+| Commande | Effet |
+| --- | --- |
+| `npm run app` | construit puis ouvre l'app de bureau (sans installeur) |
+| `npm run app:start` | rouvre l'app de bureau sans reconstruire |
+| `npm run dist` | crée l'installeur et la version portable dans `dist/` |
+
+Réglages et journaux du serveur : `%APPDATA%\calendrier-sport\` (`config.json`, `server.log`).
+
+## Démarrer en ligne de commande
 
 ```bash
 npm install
@@ -52,11 +70,13 @@ src/
     lolesports.ts         client lolesports.com
     cache.ts              cache mémoire côté serveur
 public/sw.js              service worker (app installable + notifications)
+electron/                 app de bureau : main.js (fenêtres, serveur, zone de notif), fenêtre de lancement
+scripts/                  préparation du serveur autonome et de l'installeur
 ```
 
 ## Limites de la v1 et pistes v2
 
-- Les alertes partent quand l'app est ouverte ou installée (PWA). Pour être prévenu app fermée : comptes utilisateurs + base de données + Web Push envoyé par un job planifié (le service worker gère déjà l'événement `push`).
+- Dans l'app de bureau, les alertes fonctionnent tant que l'app tourne (même fenêtre fermée). Dans le navigateur, seulement quand l'onglet est ouvert.
 - En LoL, l'intersaison va de novembre à janvier : peu ou pas de matchs pendant cette période.
 
 ## Déploiement

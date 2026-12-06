@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:" />
+    <title>Calendrier Sport</title>
+    <link rel="stylesheet" href="launcher.css" />
+  </head>
+  <body>
+    <header class="drag">
+      <img src="assets/icon.svg" alt="" class="logo" />
+      <span>Calendrier Sport</span>
+      <button id="close" class="no-drag close" title="Fermer">✕</button>
+    </header>
+
+    <main>
+      <h1>Bienvenue 👋</h1>
+      <p class="muted">Comment veux-tu lancer l'application ?</p>
+
+      <div id="key-saved" class="key-saved hidden">
+        <span>✓ Clé football-data.org enregistrée</span>
+        <a href="#" id="change-key">Changer</a>
+      </div>
+
+      <div id="key-block" class="key-block">
+        <label for="key">Clé football-data.org</label>
+        <input id="key" type="password" placeholder="Colle ta clé ici" autocomplete="off" spellcheck="false" />
+        <a href="#" id="get-key">Obtenir une clé gratuite</a>
+      </div>
+
+      <div class="choices">
+        <button id="real" class="choice primary">
+          <strong>Utiliser ma clé</strong>
+          <span>Vrais matchs : foot et LoL</span>
+        </button>
+        <button id="demo" class="choice secondary">
+          <strong>Mode démo</strong>
+          <span>Matchs fictifs, sans clé</span>
+        </button>
+      </div>
+
+      <p id="error" class="error"></p>
+    </main>
+
+    <script src="launcher.js"></script>
+  </body>
+</html>

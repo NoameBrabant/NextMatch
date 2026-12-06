@@ -1,5 +1,6 @@
 import "server-only";
 import { cached } from "./cache";
+import { fetchJson } from "./http";
 import { LOL_LEAGUES } from "./leagues";
 import type { Match, MatchStatus, SourceResult, Team } from "./types";
 
@@ -7,10 +8,19 @@ import type { Match, MatchStatus, SourceResult, Team } from "./types";
  * Source LoL : l'API utilisée par le site lolesports.com (non officielle).
  * La clé ci-dessous est la clé publique embarquée dans le site ; elle peut
  * être remplacée via LOLESPORTS_API_KEY si Riot la change.
+ *
+ * Testé le 05/12/2026 : getLeagues et getSchedule répondent (LEC, LCK, LPL).
+ * Une page de getSchedule contient ~80 matchs, triés par date ; la page
+ * "courante" est centrée sur aujourd'hui, et pages.older / pages.newer
+ * permettent de remonter ou d'avancer dans le temps.
  */
 const BASE_URL = "https://esports-api.lolesports.com/persisted/gw";
 const PUBLIC_KEY = "0TvQnueqKa5mxJntVWt0w4LpLfEkrV1Ta8rQBb9Z";
 const TTL = 5 * 60 * 1000;
+/** Pages plus anciennes à charger (≈ 80 matchs chacune, soit plusieurs mois d'historique) */
+const OLDER_PAGES = 3;
+/** Pages plus récentes à charger (calendrier à venir) */
+const NEWER_PAGES = 2;
 
 interface LolTeam {
   name: string;
@@ -19,7 +29,7 @@ interface LolTeam {
   result: { outcome: "win" | "loss" | "tie" | null; gameWins: number } | null;
 }
 
-interface LolEvent {
+export interface LolEvent {
   startTime: string;
   state: "unstarted" | "inProgress" | "completed";
   type: string;
@@ -32,34 +42,37 @@ interface LolEvent {
   };
 }
 
-interface ScheduleResponse {
-  data: {
-    schedule: {
-      pages: { older: string | null; newer: string | null };
-      events: LolEvent[];
-    };
-  };
+interface Schedule {
+  pages: { older: string | null; newer: string | null };
+  events: LolEvent[];
 }
 
-async function fetchSchedule(pageToken?: string): Promise<ScheduleResponse["data"]["schedule"]> {
+async function fetchSchedule(pageToken?: string): Promise<Schedule> {
   const params = new URLSearchParams({
     hl: "fr-FR",
     leagueId: LOL_LEAGUES.map((l) => l.id).join(","),
   });
   if (pageToken) params.set("pageToken", pageToken);
-  const res = await fetch(`${BASE_URL}/getSchedule?${params}`, {
-    headers: { "x-api-key": process.env.LOLESPORTS_API_KEY ?? PUBLIC_KEY },
-    cache: "no-store",
+  const json = await fetchJson<{ data?: { schedule?: Schedule } }>(`${BASE_URL}/getSchedule?${params}`, {
+    headers: { "x-api-key": process.env.LOLESPORTS_API_KEY?.trim() || PUBLIC_KEY },
+    label: "lolesports getSchedule",
   });
-  if (!res.ok) throw new Error(`lolesports getSchedule : HTTP ${res.status}`);
-  const json = (await res.json()) as ScheduleResponse;
-  return json.data.schedule;
+  const schedule = json.data?.schedule;
+  if (!schedule || !Array.isArray(schedule.events)) {
+    throw new Error("lolesports getSchedule : réponse inattendue");
+  }
+  return schedule;
 }
 
 function toStatus(s: LolEvent["state"]): MatchStatus {
   if (s === "completed") return "finished";
   if (s === "inProgress") return "live";
   return "upcoming";
+}
+
+/** Les logos sont servis en http:// par l'API ; on force https. */
+function secureUrl(url: string | null): string | null {
+  return url ? url.replace(/^http:\/\//, "https://") : null;
 }
 
 function toTeam(t: LolTeam, league: string): Team | null {
@@ -69,12 +82,12 @@ function toTeam(t: LolTeam, league: string): Team | null {
     sport: "lol",
     name: t.name,
     shortName: t.code,
-    logo: t.image,
+    logo: secureUrl(t.image),
     league,
   };
 }
 
-function toMatch(e: LolEvent): Match | null {
+export function toMatch(e: LolEvent): Match | null {
   if (e.type !== "match" || !e.match || e.match.teams.length !== 2) return null;
   const league = LOL_LEAGUES.find((l) => l.slug === e.league.slug);
   if (!league) return null;
@@ -105,26 +118,32 @@ function toMatch(e: LolEvent): Match | null {
   };
 }
 
+/** Suit les pages dans une direction ; s'arrête sans erreur si une page échoue. */
+async function followPages(token: string | null, max: number, dir: "older" | "newer"): Promise<LolEvent[]> {
+  const events: LolEvent[] = [];
+  for (let i = 0; i < max && token; i++) {
+    try {
+      const page = await fetchSchedule(token);
+      events.push(...page.events);
+      token = page.pages[dir];
+    } catch (err) {
+      console.error(err);
+      break; // on garde ce qu'on a déjà
+    }
+  }
+  return events;
+}
+
 /** Récupère la page courante + quelques pages plus anciennes / plus récentes. */
 async function loadAll(): Promise<Match[]> {
   const current = await fetchSchedule();
-  const events = [...current.events];
-
-  let older = current.pages.older;
-  for (let i = 0; i < 3 && older; i++) {
-    const page = await fetchSchedule(older);
-    events.push(...page.events);
-    older = page.pages.older;
-  }
-  let newer = current.pages.newer;
-  for (let i = 0; i < 2 && newer; i++) {
-    const page = await fetchSchedule(newer);
-    events.push(...page.events);
-    newer = page.pages.newer;
-  }
+  const [older, newer] = await Promise.all([
+    followPages(current.pages.older, OLDER_PAGES, "older"),
+    followPages(current.pages.newer, NEWER_PAGES, "newer"),
+  ]);
 
   const byId = new Map<string, Match>();
-  for (const e of events) {
+  for (const e of [...older, ...current.events, ...newer]) {
     const m = toMatch(e);
     if (m) byId.set(m.id, m);
   }
