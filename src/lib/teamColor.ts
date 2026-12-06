@@ -5,7 +5,7 @@ import type { Team } from "./types";
 
 /**
  * Couleur d'une équipe, pour les fondus et accents qui lui sont liés.
- * - F1 et démo : Team.color fournie par les données.
+ * - Team.color quand les données la fournissent (F1, foot, LoL, démo).
  * - Sinon : couleur dominante du logo (lue via /api/logo, sans blocage CORS),
  *   mise en cache dans localStorage.
  * - Repli : une couleur de la palette de l'app.
@@ -187,5 +187,11 @@ export function useTeamColor(team: Team | null | undefined): string {
 export function useMatchColors(home: Team, away: Team): [string, string] {
   const a = useTeamColor(home);
   const b = useTeamColor(away);
+  if (distinctFrom(a, b) === b) return [a, b];
+  // Trop proches : on tente d'abord la couleur secondaire de l'adversaire
+  if (away.colorSecondary) {
+    const c = readableTeamColor(away.colorSecondary);
+    if (distinctFrom(a, c) === c) return [a, c];
+  }
   return [a, readableTeamColor(distinctFrom(a, b))];
 }
