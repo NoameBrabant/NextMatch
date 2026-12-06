@@ -16,11 +16,11 @@
   --coral: #db8a74;
 
   /* Mode jour */
-  --canvas: color-mix(in srgb, var(--grey) 80%, #fff);
-  --surface: color-mix(in srgb, var(--grey) 32%, #fff);
-  --surface-2: color-mix(in srgb, var(--grey) 44%, #fff);
-  --surface-3: color-mix(in srgb, var(--grey) 56%, #fff);
-  --hover: color-mix(in srgb, var(--grey) 62%, #fff);
+  --canvas: color-mix(in srgb, var(--grey) 88%, #fff);
+  --surface: color-mix(in srgb, var(--grey) 38%, #fff);
+  --surface-2: color-mix(in srgb, var(--grey) 50%, #fff);
+  --surface-3: color-mix(in srgb, var(--grey) 60%, #fff);
+  --hover: color-mix(in srgb, var(--grey) 66%, #fff);
   /* Tuiles : un cran plus claires que la page, filet fin */
   --card: color-mix(in srgb, var(--peach) 5%, #fff);
   --card-hover: #fff;
@@ -50,18 +50,18 @@
 
 /* Mode nuit */
 :root.dark {
-  --canvas: color-mix(in srgb, var(--plum) 60%, #000);
-  --surface: color-mix(in srgb, var(--plum) 80%, #000);
-  --surface-2: var(--plum);
-  --surface-3: color-mix(in srgb, var(--plum) 45%, var(--violet));
-  --hover: var(--violet);
-  --card: color-mix(in srgb, var(--plum) 58%, var(--violet));
-  --card-hover: color-mix(in srgb, var(--plum) 32%, var(--violet));
-  --tile-hi: color-mix(in srgb, #fff 6%, transparent);
+  --canvas: #0b0a0d;
+  --surface: #0f0d12;
+  --surface-2: #17131b;
+  --surface-3: #211b27;
+  --hover: #2a2232;
+  --card: #18141d;
+  --card-hover: #221c29;
+  --tile-hi: color-mix(in srgb, #fff 7%, transparent);
   --glow-k: 22%;
   --ink: color-mix(in srgb, var(--grey) 22%, #fff);
   --muted: var(--grey);
-  --line: color-mix(in srgb, var(--grey) 14%, transparent);
+  --line: color-mix(in srgb, var(--grey) 13%, transparent);
   --accent: var(--coral);
   --on-accent: var(--plum);
   --accent-ink: var(--peach);
@@ -76,7 +76,7 @@
   --on-live: var(--plum);
   --win: #a6cdb0;
   --on-win: var(--plum);
-  --shadow: color-mix(in srgb, #000 40%, transparent);
+  --shadow: color-mix(in srgb, #000 60%, transparent);
   --scrollbar: color-mix(in srgb, var(--grey) 25%, transparent);
   color-scheme: dark;
 }

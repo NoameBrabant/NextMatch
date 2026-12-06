@@ -7,10 +7,10 @@
   --peach: #fac9b8;
   --coral: #db8a74;
 
-  --bg: color-mix(in srgb, var(--peach) 7%, #fff);
-  --field: color-mix(in srgb, var(--grey) 20%, #fff);
-  --card: color-mix(in srgb, var(--grey) 28%, #fff);
-  --card-hover: color-mix(in srgb, var(--grey) 45%, #fff);
+  --bg: color-mix(in srgb, var(--grey) 30%, #fff);
+  --field: color-mix(in srgb, var(--peach) 5%, #fff);
+  --card: color-mix(in srgb, var(--grey) 45%, #fff);
+  --card-hover: color-mix(in srgb, var(--grey) 58%, #fff);
   --ink: var(--plum);
   --muted: color-mix(in srgb, var(--violet) 82%, var(--grey));
   --line: color-mix(in srgb, var(--plum) 14%, transparent);
@@ -21,10 +21,10 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: var(--plum);
-    --field: color-mix(in srgb, var(--plum) 72%, var(--violet));
-    --card: color-mix(in srgb, var(--plum) 42%, var(--violet));
-    --card-hover: var(--violet);
+    --bg: #0f0d12;
+    --field: #1b1620;
+    --card: #221c29;
+    --card-hover: #2a2232;
     --ink: color-mix(in srgb, var(--grey) 22%, #fff);
     --muted: var(--grey);
     --line: color-mix(in srgb, var(--grey) 16%, transparent);

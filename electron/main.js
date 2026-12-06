@@ -18,8 +18,8 @@ const ICON = path.join(ASSETS, "icon.png");
 
 // Couleurs de la fenêtre selon le thème (jour / nuit), accordées à la palette de l'app
 const THEME_COLORS = {
-  light: { background: "#dddcdc", window: "#fcf9f8", symbol: "#2f243a" },
-  dark: { background: "#2f243a", window: "#2f243a", symbol: "#bebbbb" },
+  light: { background: "#c6c3c3", window: "#c6c3c3", symbol: "#2f243a" },
+  dark: { background: "#0b0a0d", window: "#0b0a0d", symbol: "#bebbbb" },
 };
 const systemTheme = () => (nativeTheme.shouldUseDarkColors ? "dark" : "light");
 
