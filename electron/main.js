@@ -1,4 +1,4 @@
-// Application de bureau Calendrier Sport (Electron), façon Discord :
+// Application de bureau NextMatch (Electron), façon Discord :
 // - une petite fenêtre de lancement pour choisir le mode (démo / vraies données)
 // - le serveur Next.js tourne en arrière-plan, invisible
 // - fermer la fenêtre garde l'app dans la zone de notification pour les alertes
@@ -10,11 +10,15 @@ const http = require("node:http");
 const { spawn } = require("node:child_process");
 
 const APP_ID = "com.noame.calendriersport";
-const APP_NAME = "Calendrier Sport";
+const APP_NAME = "NextMatch";
 // Port fixe : les équipes suivies sont stockées par adresse, il ne doit pas changer
 const PREFERRED_PORT = 47821;
 const ASSETS = path.join(__dirname, "assets");
 const ICON = path.join(ASSETS, "icon.png");
+
+// Le dossier de données garde l'ancien nom (%APPDATA%\calendrier-sport) : la clé,
+// les réglages et les équipes suivies sont conservés après le renommage en NextMatch.
+app.setPath("userData", path.join(app.getPath("appData"), "calendrier-sport"));
 
 const DEFAULT_CONFIG = {
   mode: "demo", // "demo" | "real"

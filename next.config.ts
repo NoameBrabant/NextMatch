@@ -10,7 +10,9 @@ const nextConfig: NextConfig = {
     "*": ["node_modules/sharp/**", "node_modules/@img/**"],
     "next-server": ["node_modules/sharp/**", "node_modules/@img/**"],
   },
-  /* config options here */
+  // Pas de fichier AGENTS.md généré par next dev
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

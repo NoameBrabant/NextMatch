@@ -1,4 +1,4 @@
-﻿# Lanceur de Calendrier Sport : petite fenêtre pour choisir le mode,
+﻿# Lanceur de NextMatch : petite fenêtre pour choisir le mode,
 # installe les dépendances si besoin, démarre l'app et ouvre le navigateur.
 
 Add-Type -AssemblyName System.Windows.Forms
@@ -43,7 +43,7 @@ $fontT   = New-Object System.Drawing.Font("Segoe UI", 16, [System.Drawing.FontSt
 
 # --- Fenêtre ------------------------------------------------------------------
 $form = New-Object System.Windows.Forms.Form
-$form.Text = "Calendrier Sport"
+$form.Text = "NextMatch"
 $form.ClientSize = New-Object System.Drawing.Size(460, 400)
 $form.StartPosition = "CenterScreen"
 $form.FormBorderStyle = "FixedDialog"
@@ -53,7 +53,7 @@ $form.ForeColor = $white
 $form.Font = $font
 
 $title = New-Object System.Windows.Forms.Label
-$title.Text = "Calendrier Sport"
+$title.Text = "NextMatch"
 $title.Font = $fontT
 $title.AutoSize = $true
 $title.Location = New-Object System.Drawing.Point(24, 18)
@@ -261,7 +261,7 @@ if ($browser) {
 } else {
     # Ni Edge ni Chrome : on ouvre le navigateur par défaut et on laisse tourner
     Start-Process $Url
-    [System.Windows.Forms.MessageBox]::Show("L'app est ouverte dans ton navigateur. Clique sur OK pour l'arrêter.", "Calendrier Sport") | Out-Null
+    [System.Windows.Forms.MessageBox]::Show("L'app est ouverte dans ton navigateur. Clique sur OK pour l'arrêter.", "NextMatch") | Out-Null
 }
 
 # Fenêtre fermée : on arrête le serveur (et ses sous-processus)

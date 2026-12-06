@@ -1,4 +1,4 @@
-# Calendrier Sport
+# NextMatch
 
 Web app (style Spotify / Discord) pour suivre les matchs de tes équipes :
 
@@ -14,11 +14,11 @@ Fonctionnalités :
 
 ## Application de bureau Windows (façon Discord)
 
-Double-clique sur **`Installer Calendrier Sport.bat`**. Il installe les dépendances, construit l'application puis lance son installeur (`dist\CalendrierSport-Setup-x.y.z.exe`). Une fois installée, l'app a son raccourci sur le bureau et dans le menu Démarrer. Il faut [Node.js](https://nodejs.org/fr/download) (version LTS) pour la construire, pas pour l'utiliser.
+Double-clique sur **`Installer NextMatch.bat`**. Il installe les dépendances, construit l'application puis lance son installeur (`dist\NextMatch-Setup-x.y.z.exe`). Une fois installée, l'app a son raccourci sur le bureau et dans le menu Démarrer. Il faut [Node.js](https://nodejs.org/fr/download) (version LTS) pour la construire, pas pour l'utiliser.
 
 - Au lancement, une petite fenêtre permet de choisir le **mode démo** ou les **vraies données** (clé football-data.org). Coche « Lancer directement la prochaine fois » pour ne plus la voir ; tu peux changer de mode depuis la page Alertes ou l'icône près de l'horloge.
 - Fermer la fenêtre garde l'app active dans la zone de notification, pour recevoir les alertes. Clic droit sur l'icône → Quitter pour l'arrêter.
-- `dist\CalendrierSport-Portable-x.y.z.exe` est une version sans installation.
+- `dist\NextMatch-Portable-x.y.z.exe` est une version sans installation.
 
 Commandes utiles :
 

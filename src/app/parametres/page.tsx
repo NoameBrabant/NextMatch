@@ -29,12 +29,12 @@ export default function SettingsPage() {
 
   async function test() {
     const desktop = getDesktop();
-    if (desktop) return desktop.notify("Calendrier Sport", "Les alertes fonctionnent 🎉");
+    if (desktop) return desktop.notify("NextMatch", "Les alertes fonctionnent 🎉");
     if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
     const reg = await navigator.serviceWorker?.getRegistration();
     const opts = { body: "Les alertes fonctionnent 🎉", icon: "/icon.svg" };
-    if (reg) reg.showNotification("Calendrier Sport", opts);
-    else new Notification("Calendrier Sport", opts);
+    if (reg) reg.showNotification("NextMatch", opts);
+    else new Notification("NextMatch", opts);
   }
 
   return (

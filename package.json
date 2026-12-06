@@ -1,5 +1,5 @@
 {
-  "name": "calendrier-sport",
+  "name": "nextmatch",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -33,7 +33,7 @@
   "main": "electron/main.js",
   "build": {
     "appId": "com.noame.calendriersport",
-    "productName": "Calendrier Sport",
+    "productName": "NextMatch",
     "directories": {
       "output": "dist",
       "buildResources": "electron/assets"
@@ -63,11 +63,11 @@
       "oneClick": true,
       "perMachine": false,
       "createDesktopShortcut": true,
-      "shortcutName": "Calendrier Sport",
-      "artifactName": "CalendrierSport-Setup-${version}.exe"
+      "shortcutName": "NextMatch",
+      "artifactName": "NextMatch-Setup-${version}.exe"
     },
     "portable": {
-      "artifactName": "CalendrierSport-Portable-${version}.exe"
+      "artifactName": "NextMatch-Portable-${version}.exe"
     },
     "linux": {
       "target": "dir",

@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Calendrier Sport",
+    name: "NextMatch",
     short_name: "Calendrier",
     description: "Le calendrier des matchs de tes équipes de foot et de LoL esports",
     start_url: "/",

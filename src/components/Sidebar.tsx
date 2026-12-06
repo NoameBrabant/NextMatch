@@ -33,7 +33,7 @@ export function SidebarShell({ pathname }: { pathname: string | null }) {
           <div className="flex items-center gap-2 px-3 pt-2 pb-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/icon.svg" alt="" className="h-7 w-7" />
-            <span className="text-lg font-bold">Calendrier</span>
+            <span className="text-lg font-bold">NextMatch</span>
           </div>
           {NAV.map(({ href, label, Icon }) => {
             const active = isActive(href, pathname);

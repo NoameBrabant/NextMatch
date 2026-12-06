@@ -7,7 +7,7 @@ import { Notifier } from "@/components/Notifier";
 import { StatusBar } from "@/components/StatusBar";
 
 export const metadata: Metadata = {
-  title: "Calendrier Sport",
+  title: "NextMatch",
   description: "Le calendrier des matchs de tes équipes de foot et de LoL esports",
   icons: { icon: "/icon.svg" },
 };
@@ -25,7 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <div className="titlebar">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/icon.svg" alt="" className="h-4 w-4" />
-            Calendrier Sport
+            NextMatch
           </div>
           <div className="flex min-h-0 flex-1 flex-col md:flex-row">
             <Suspense fallback={<SidebarShell pathname={null} />}>
