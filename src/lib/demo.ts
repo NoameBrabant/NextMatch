@@ -1,4 +1,4 @@
-import type { Match, Team } from "./types";
+import type { F1Data, F1Result, F1Session, F1SessionType, Match, Team } from "./types";
 
 /**
  * Données fictives pour tester l'interface sans clé d'API (DEMO_MODE=1).
@@ -66,4 +66,121 @@ export function demoMatches(): Match[] {
   const soon = out.find((m) => m.status === "upcoming");
   if (soon) soon.startTime = new Date(now + 16 * 60_000).toISOString();
   return out;
+}
+
+// --- Formule 1 (démo) ------------------------------------------------------------
+const F1_TEAMS: Team[] = [
+  ["mercedes", "Mercedes", "#27F4D2"],
+  ["red_bull", "Red Bull", "#3671C6"],
+  ["mclaren", "McLaren", "#FF8000"],
+  ["ferrari", "Ferrari", "#E8002D"],
+  ["alpine", "Alpine", "#0093CC"],
+].map(([id, name, color]) => ({
+  id: `f1-team-demo-${id}`,
+  sport: "f1",
+  kind: "constructor",
+  name,
+  shortName: name,
+  logo: null,
+  league: "F1",
+  color,
+}));
+
+const F1_DRIVERS: Team[] = [
+  ["ANT", "Kimi Antonelli", 12, 0],
+  ["RUS", "George Russell", 63, 0],
+  ["VER", "Max Verstappen", 1, 1],
+  ["HAD", "Isack Hadjar", 6, 1],
+  ["NOR", "Lando Norris", 4, 2],
+  ["PIA", "Oscar Piastri", 81, 2],
+  ["LEC", "Charles Leclerc", 16, 3],
+  ["HAM", "Lewis Hamilton", 44, 3],
+  ["GAS", "Pierre Gasly", 10, 4],
+  ["COL", "Franco Colapinto", 43, 4],
+].map(([code, name, number, team]) => ({
+  id: `f1-driver-demo-${String(code).toLowerCase()}`,
+  sport: "f1",
+  kind: "driver",
+  name: String(name),
+  shortName: String(code),
+  logo: null,
+  league: "F1",
+  number: Number(number),
+  teamId: F1_TEAMS[Number(team)].id,
+  color: F1_TEAMS[Number(team)].color,
+}));
+
+const F1_GPS = ["Grand Prix de Démo-Ville", "Grand Prix de Test-sur-Mer", "Grand Prix d'Exemple"];
+const F1_POINTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
+const F1_NAMES: Record<F1SessionType, string> = {
+  fp1: "Essais libres 1",
+  fp2: "Essais libres 2",
+  fp3: "Essais libres 3",
+  sprintQualifying: "Qualifications sprint",
+  sprint: "Sprint",
+  qualifying: "Qualifications",
+  race: "Course",
+};
+
+export function demoF1(): F1Data {
+  const now = Date.now();
+  const hour = 3600_000;
+  const day = 24 * hour;
+  const participants = [...F1_DRIVERS, ...F1_TEAMS].map((t) => t.id);
+  const sessions: F1Session[] = [];
+  // 3 week-ends : il y a 7 jours, en cours (course demain), dans 14 jours
+  [-8, -1, 13].forEach((offsetDays, gp) => {
+    const weekend: [F1SessionType, number][] = [
+      ["fp1", 0],
+      ["fp2", 4],
+      ["fp3", 24],
+      ["qualifying", 28],
+      ["race", 49],
+    ];
+    for (const [type, h] of weekend) {
+      const start = new Date(now + offsetDays * day + h * hour);
+      start.setMinutes(0, 0, 0);
+      const t = start.getTime();
+      const status = t + 2 * hour < now ? "finished" : t < now ? "live" : "upcoming";
+      let results: F1Result[] | null = null;
+      if (status === "finished" && (type === "race" || type === "qualifying")) {
+        const order = [...F1_DRIVERS].sort((a, b) => ((a.number! * (gp + 3)) % 17) - ((b.number! * (gp + 3)) % 17));
+        results = order.map((d, i) => ({
+          position: i + 1,
+          driver: d,
+          constructor: F1_TEAMS.find((c) => c.id === d.teamId)!,
+          time: type === "qualifying" ? `1:2${i}.${100 + i * 37}` : i === 0 ? "1:32:10.512" : `+${(i * 3.4).toFixed(3)}`,
+          points: type === "race" ? F1_POINTS[i] : null,
+        }));
+      }
+      sessions.push({
+        id: `f1-demo-${gp}-${type}`,
+        sport: "f1",
+        league: "F1",
+        leagueName: "Formule 1",
+        season: String(new Date(now).getFullYear()),
+        round: gp + 1,
+        grandPrix: F1_GPS[gp],
+        circuit: "Circuit de démo",
+        location: "Démo-Ville",
+        country: "France",
+        type,
+        name: F1_NAMES[type],
+        startTime: start.toISOString(),
+        status,
+        results,
+        participants,
+      });
+    }
+  });
+  const standings = (teams: Team[]) =>
+    teams.map((team, i) => ({ position: i + 1, team, points: Math.max(0, 300 - i * 31) }));
+  return {
+    season: String(new Date(now).getFullYear()),
+    sessions,
+    drivers: F1_DRIVERS,
+    constructors: F1_TEAMS,
+    driverStandings: standings(F1_DRIVERS),
+    constructorStandings: standings(F1_TEAMS),
+  };
 }
