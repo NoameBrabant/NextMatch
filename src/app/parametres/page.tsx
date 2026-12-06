@@ -43,10 +43,10 @@ export default function SettingsPage() {
     <div className="flex flex-col gap-6">
       <header>
         <h1 className="font-display text-3xl font-bold tracking-tight">Paramètres</h1>
-        <p className="mt-0.5 text-sm text-muted">Alertes avant les matchs, apparence et mode de l&apos;application.</p>
+        <p className="mt-0.5 text-sm text-muted">Alertes avant les matchs, apparence et clé football-data.org.</p>
       </header>
 
-      <section className="flex flex-col gap-5 rounded-2xl bg-surface-2 p-5 ring-1 ring-line">
+      <section className="flex flex-col gap-5 tile p-6">
         <div className="flex items-center justify-between gap-4">
           <div>
             <h2 className="font-semibold">Notifications avant les matchs</h2>
@@ -110,7 +110,7 @@ export default function SettingsPage() {
         </div>
       </section>
 
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-surface-2 p-5 ring-1 ring-line">
+      <section className="flex flex-wrap items-center justify-between gap-4 tile p-6">
         <div>
           <h2 className="font-semibold">Apparence</h2>
           <p className="text-sm text-muted">Mode jour ou mode nuit. Par défaut, l&apos;app suit le thème de ton système.</p>
@@ -121,7 +121,7 @@ export default function SettingsPage() {
       </section>
 
       {isDesktop ? (
-        <section className="flex items-center justify-between gap-4 rounded-2xl bg-surface-2 p-5 ring-1 ring-line">
+        <section className="flex items-center justify-between gap-4 tile p-6">
           <div>
             <h2 className="font-semibold">Clé football-data.org</h2>
             <p className="text-sm text-muted">Modifier ta clé football-data.org, utilisée pour les matchs de foot.</p>

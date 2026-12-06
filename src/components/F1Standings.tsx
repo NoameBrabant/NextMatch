@@ -14,7 +14,7 @@ function Table({ title, rows }: { title: string; rows: F1Standing[] }) {
   const [all, setAll] = useState(false);
   const shown = all ? rows : rows.slice(0, TOP);
   return (
-    <div className="flex min-w-0 flex-col rounded-xl bg-surface-2 p-2 ring-1 ring-line">
+    <div className="tile flex min-w-0 flex-col p-3">
       <h3 className="px-2 pt-1 pb-2 text-xs font-bold tracking-wider text-muted uppercase">{title}</h3>
       {rows.length === 0 ? (
         <p className="px-2 pb-2 text-sm text-muted">Classement pas encore disponible.</p>

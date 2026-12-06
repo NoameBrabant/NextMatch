@@ -16,11 +16,16 @@
   --coral: #db8a74;
 
   /* Mode jour */
-  --canvas: color-mix(in srgb, var(--grey) 52%, #fff);
-  --surface: color-mix(in srgb, var(--peach) 7%, #fff);
-  --surface-2: color-mix(in srgb, var(--grey) 20%, #fff);
-  --surface-3: color-mix(in srgb, var(--grey) 40%, #fff);
-  --hover: color-mix(in srgb, var(--grey) 52%, #fff);
+  --canvas: color-mix(in srgb, var(--grey) 88%, #fff);
+  --surface: color-mix(in srgb, var(--grey) 38%, #fff);
+  --surface-2: color-mix(in srgb, var(--grey) 50%, #fff);
+  --surface-3: color-mix(in srgb, var(--grey) 60%, #fff);
+  --hover: color-mix(in srgb, var(--grey) 66%, #fff);
+  /* Tuiles : un cran plus claires que la page, filet fin */
+  --card: color-mix(in srgb, var(--peach) 5%, #fff);
+  --card-hover: #fff;
+  --tile-hi: transparent;
+  --glow-k: 18%;
   --ink: var(--plum);
   --muted: color-mix(in srgb, var(--violet) 82%, var(--grey));
   --line: color-mix(in srgb, var(--plum) 12%, transparent);
@@ -45,14 +50,18 @@
 
 /* Mode nuit */
 :root.dark {
-  --canvas: var(--plum);
-  --surface: color-mix(in srgb, var(--plum) 72%, var(--violet));
-  --surface-2: color-mix(in srgb, var(--plum) 42%, var(--violet));
-  --surface-3: var(--violet);
-  --hover: color-mix(in srgb, var(--violet) 84%, var(--grey));
+  --canvas: #0b0a0d;
+  --surface: #0f0d12;
+  --surface-2: #17131b;
+  --surface-3: #211b27;
+  --hover: #2a2232;
+  --card: #18141d;
+  --card-hover: #221c29;
+  --tile-hi: color-mix(in srgb, #fff 7%, transparent);
+  --glow-k: 22%;
   --ink: color-mix(in srgb, var(--grey) 22%, #fff);
   --muted: var(--grey);
-  --line: color-mix(in srgb, var(--grey) 14%, transparent);
+  --line: color-mix(in srgb, var(--grey) 13%, transparent);
   --accent: var(--coral);
   --on-accent: var(--plum);
   --accent-ink: var(--peach);
@@ -67,7 +76,7 @@
   --on-live: var(--plum);
   --win: #a6cdb0;
   --on-win: var(--plum);
-  --shadow: color-mix(in srgb, #000 40%, transparent);
+  --shadow: color-mix(in srgb, #000 60%, transparent);
   --scrollbar: color-mix(in srgb, var(--grey) 25%, transparent);
   color-scheme: dark;
 }
@@ -77,6 +86,8 @@
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-surface-3: var(--surface-3);
+  --color-card: var(--card);
+  --color-card-hover: var(--card-hover);
   --color-hover: var(--hover);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
@@ -171,6 +182,71 @@ html.theme-anim * {
 }
 .dark .band-lol {
   background: linear-gradient(to bottom, color-mix(in srgb, var(--grey) 16%, transparent), transparent);
+}
+
+/*
+ * Tuiles : une seule recette pour toutes les cartes (matchs, séances, équipes, forme).
+ * Filet fin, reflet en haut en mode nuit, pas d'ombre au repos ; une tuile cliquable
+ * se soulève de 2px au survol.
+ */
+.tile {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 18px;
+  background-color: var(--card);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    inset 0 1px 0 var(--tile-hi);
+  transition:
+    transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+.tile-link:hover {
+  transform: translateY(-2px);
+  background-color: var(--card-hover);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--ink) 16%, transparent),
+    inset 0 1px 0 var(--tile-hi),
+    0 14px 30px -16px var(--shadow);
+}
+.tile-link:active {
+  transform: translateY(0) scale(0.995);
+}
+
+/*
+ * Fondus aux couleurs des équipes. --tc-a : équipe à domicile (ou l'équipe de la page),
+ * --tc-b : l'adversaire. Doux et fondus dans la tuile pour garder le texte lisible.
+ */
+.glow-duo {
+  background-image:
+    radial-gradient(48% 150% at 0% 50%, color-mix(in oklab, var(--tc-a) var(--glow-k), transparent), transparent 75%),
+    radial-gradient(48% 150% at 100% 50%, color-mix(in oklab, var(--tc-b) var(--glow-k), transparent), transparent 75%);
+}
+.glow-solo {
+  background-image: radial-gradient(70% 160% at 0% 50%, color-mix(in oklab, var(--tc-a) var(--glow-k), transparent), transparent 75%);
+}
+.glow-hero {
+  background-image:
+    radial-gradient(60% 130% at 0% 30%, color-mix(in oklab, var(--tc-a) calc(var(--glow-k) + 8%), transparent), transparent 72%),
+    radial-gradient(60% 130% at 100% 70%, color-mix(in oklab, var(--tc-b) calc(var(--glow-k) + 8%), transparent), transparent 72%);
+}
+/* Filet coloré en haut de la tuile, de la couleur d'une équipe à celle de l'autre */
+.tile-edge::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, var(--tc-a), var(--tc-b, var(--tc-a)));
+  opacity: 0.9;
+  z-index: 1;
+}
+/* En-tête d'une fiche d'équipe, à sa couleur */
+.band-team {
+  background:
+    radial-gradient(70% 140% at 12% 0%, color-mix(in oklab, var(--tc-a) calc(var(--glow-k) + 12%), transparent), transparent 70%),
+    linear-gradient(to bottom, color-mix(in oklab, var(--tc-a) calc(var(--glow-k) - 6%), transparent), transparent);
 }
 
 /* Barre de titre de l'app de bureau (zone pour déplacer la fenêtre) */

@@ -7,7 +7,7 @@ import { F1Standings } from "@/components/F1Standings";
 import type { CalendarEvent } from "@/lib/events";
 import { Filters, type SportFilter } from "@/components/Filters";
 import { EmptyState } from "@/components/EmptyState";
-import { TeamLogo } from "@/components/TeamLogo";
+import { FormTile } from "@/components/TeamTile";
 import { groupByDay } from "@/lib/format";
 import { useNow } from "@/components/useNow";
 import { MatchListSkeleton } from "@/components/Skeleton";
@@ -39,7 +39,7 @@ function f1Position(team: Team, s: F1Session): number | null {
 
 const RESULT_STYLE: Record<Result, string> = {
   V: "bg-win text-on-win",
-  N: "bg-surface-3 text-ink ring-1 ring-line ring-inset",
+  N: "bg-surface-3 text-ink",
   D: "bg-live text-on-live",
 };
 
@@ -122,27 +122,22 @@ export default function RecapPage() {
           {form.length > 0 && (
             <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {form.map(({ team, last, wins, played }) => (
-                <div key={team.id} className="flex items-center gap-3 rounded-xl bg-surface-2 p-3 ring-1 ring-line">
-                  <TeamLogo team={team} size={40} />
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate font-semibold">{team.name}</div>
-                    <div className="text-xs text-muted">
-                      {wins} victoire{wins > 1 ? "s" : ""} sur {played} match{played > 1 ? "s" : ""}
-                    </div>
-                  </div>
-                  <div className="flex gap-1">
-                    {last.length === 0 && <span className="text-xs text-muted">—</span>}
+                <FormTile
+                  key={team.id}
+                  team={team}
+                  sub={`${wins} victoire${wins > 1 ? "s" : ""} sur ${played} match${played > 1 ? "s" : ""}`}
+                >
+                    {last.length === 0 && <span className="text-sm text-muted">—</span>}
                     {last.map((r, i) => (
                       <span
                         key={i}
-                        className={`flex h-6 w-6 items-center justify-center rounded-md text-xs font-bold ${RESULT_STYLE[r]}`}
+                        className={`flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold ${RESULT_STYLE[r]}`}
                         title={r === "V" ? "Victoire" : r === "D" ? "Défaite" : "Nul"}
                       >
                         {r}
                       </span>
                     ))}
-                  </div>
-                </div>
+                </FormTile>
               ))}
             </section>
           )}
@@ -150,20 +145,16 @@ export default function RecapPage() {
           {f1Form.length > 0 && (
             <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {f1Form.map(({ team, last, st }) => (
-                <div key={team.id} className="flex items-center gap-3 rounded-xl bg-surface-2 p-3 ring-1 ring-line">
-                  <TeamLogo team={team} size={40} />
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate font-semibold">{team.name}</div>
-                    <div className="text-xs text-muted">
-                      {st ? `P${st.position} au championnat · ${st.points} pts` : team.kind === "constructor" ? "Écurie de F1" : "Pilote de F1"}
-                    </div>
-                  </div>
-                  <div className="flex gap-1">
-                    {last.length === 0 && <span className="text-xs text-muted">—</span>}
+                <FormTile
+                  key={team.id}
+                  team={team}
+                  sub={st ? `P${st.position} au championnat · ${st.points} pts` : team.kind === "constructor" ? "Écurie de F1" : "Pilote de F1"}
+                >
+                    {last.length === 0 && <span className="text-sm text-muted">—</span>}
                     {last.map((p, i) => (
                       <span
                         key={i}
-                        className={`flex h-6 min-w-7 items-center justify-center rounded-md px-1 text-[11px] font-bold tabular-nums ${
+                        className={`flex h-7 min-w-8 items-center justify-center rounded-lg px-1 text-xs font-bold tabular-nums ${
                           p != null && p <= 3 ? "bg-win text-on-win" : "bg-surface-3 text-ink ring-1 ring-line ring-inset"
                         }`}
                         title="Position en course"
@@ -171,8 +162,7 @@ export default function RecapPage() {
                         {p != null ? `P${p}` : "–"}
                       </span>
                     ))}
-                  </div>
-                </div>
+                </FormTile>
               ))}
             </section>
           )}

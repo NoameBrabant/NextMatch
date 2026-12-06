@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { Team } from "@/lib/types";
 import { useApp } from "@/components/AppProvider";
-import { TeamLogo } from "@/components/TeamLogo";
+import { TeamFrame, TeamH2 } from "@/components/TeamFrame";
 import { FollowButton } from "@/components/FollowButton";
 import { SessionCard } from "@/components/SessionCard";
 import { SportBadge } from "@/components/SportBadge";
@@ -24,21 +24,21 @@ export function F1TeamView({ team, now }: { team: Team; now: number }) {
     .sort((a, b) => b.startTime.localeCompare(a.startTime));
 
   return (
-    <div className="flex flex-col gap-8">
-      <header className="band-f1 -mx-4 -mt-6 flex items-end gap-6 px-4 pt-12 pb-6 md:-mx-8 md:px-8">
-        <TeamLogo team={team} size={96} />
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
+    <TeamFrame
+      team={team}
+      head={
+        <>
           <SportBadge sport="f1" label={isDriver ? "Pilote" : "Écurie"} />
-          <h1 className="font-display text-4xl font-black tracking-tight">{team.name}</h1>
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+          <h1 className="font-display text-4xl font-black tracking-tight md:text-5xl">{team.name}</h1>
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium text-ink">
             {isDriver && team.number != null && <span className="font-semibold text-ink">n° {team.number}</span>}
             {constructor && (
-              <Link href={`/equipes/${encodeURIComponent(constructor.id)}`} className="font-semibold text-accent-ink underline-offset-2 hover:underline">
+              <Link href={`/equipes/${encodeURIComponent(constructor.id)}`} className="font-semibold text-ink underline decoration-[var(--tc-a)] decoration-2 underline-offset-4 hover:decoration-[3px]">
                 {constructor.name}
               </Link>
             )}
             {lineup.map((d) => (
-              <Link key={d.id} href={`/equipes/${encodeURIComponent(d.id)}`} className="font-semibold text-accent-ink underline-offset-2 hover:underline">
+              <Link key={d.id} href={`/equipes/${encodeURIComponent(d.id)}`} className="font-semibold text-ink underline decoration-[var(--tc-a)] decoration-2 underline-offset-4 hover:decoration-[3px]">
                 {d.name}
               </Link>
             ))}
@@ -51,28 +51,28 @@ export function F1TeamView({ team, now }: { team: Team; now: number }) {
           <div>
             <FollowButton teamId={team.id} />
           </div>
-        </div>
-      </header>
-
-      <section className="flex flex-col gap-2">
-        <h2 className="font-display text-lg font-bold tracking-tight">Prochaines séances</h2>
+        </>
+      }
+    >
+      <section className="flex flex-col gap-3">
+        <TeamH2>Prochaines séances</TeamH2>
         {upcoming.length === 0 && <p className="text-sm text-muted">Aucune séance programmée.</p>}
         {upcoming.slice(0, 10).map((s) => (
           <SessionCard key={s.id} session={s} now={now} />
         ))}
       </section>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="font-display text-lg font-bold tracking-tight">Derniers résultats</h2>
+      <section className="flex flex-col gap-3">
+        <TeamH2>Derniers résultats</TeamH2>
         {past.length === 0 && <p className="text-sm text-muted">Aucun résultat récent.</p>}
         {past.length > 0 && (
-          <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-xl bg-surface-2 ring-1 ring-line">
+          <ul className="tile flex flex-col divide-y divide-line">
             {past.slice(0, 12).map((s) => {
               const rows = (s.results ?? []).filter((r) => r.driver.id === team.id || r.constructor.id === team.id);
               return (
                 <li key={s.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-sm">
                   <div className="min-w-0 flex-1">
-                    <div className="font-semibold">
+                    <div className="text-base font-semibold">
                       {s.name} <span className="font-normal text-muted">· {s.grandPrix}</span>
                     </div>
                     <div className="text-xs text-muted">{dayLabel(s.startTime)}</div>
@@ -96,6 +96,6 @@ export function F1TeamView({ team, now }: { team: Team; now: number }) {
           </ul>
         )}
       </section>
-    </div>
+    </TeamFrame>
   );
 }

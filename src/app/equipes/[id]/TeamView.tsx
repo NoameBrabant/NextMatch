@@ -2,7 +2,7 @@
 
 import { useParams } from "next/navigation";
 import { useApp } from "@/components/AppProvider";
-import { TeamLogo } from "@/components/TeamLogo";
+import { TeamFrame, TeamH2 } from "@/components/TeamFrame";
 import { FollowButton } from "@/components/FollowButton";
 import { MatchCard } from "@/components/MatchCard";
 import { SportBadge } from "@/components/SportBadge";
@@ -39,35 +39,33 @@ export function TeamView() {
   const past = games.filter((m) => m.status === "finished").sort((a, b) => b.startTime.localeCompare(a.startTime));
 
   return (
-    <div className="flex flex-col gap-8">
-      <header
-        className={`-mx-4 -mt-6 flex items-end gap-6 px-4 pt-12 pb-6 md:-mx-8 md:px-8 ${team.sport === "foot" ? "band-foot" : "band-lol"}`}
-      >
-        <TeamLogo team={team} size={96} />
-        <div className="flex flex-1 flex-col gap-2">
+    <TeamFrame
+      team={team}
+      head={
+        <>
           <SportBadge sport={team.sport} label={leagueName(team.league)} />
-          <h1 className="font-display text-4xl font-black tracking-tight">{team.name}</h1>
-          <div>
+          <h1 className="font-display text-4xl font-black tracking-tight md:text-5xl">{team.name}</h1>
+          <div className="mt-1">
             <FollowButton teamId={team.id} />
           </div>
-        </div>
-      </header>
-
-      <section className="flex flex-col gap-2">
-        <h2 className="font-display text-lg font-bold tracking-tight">À venir</h2>
+        </>
+      }
+    >
+      <section className="flex flex-col gap-3">
+        <TeamH2>À venir</TeamH2>
         {upcoming.length === 0 && <p className="text-sm text-muted">Aucun match programmé.</p>}
         {upcoming.slice(0, 10).map((m) => (
           <MatchCard key={m.id} match={m} now={now} />
         ))}
       </section>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="font-display text-lg font-bold tracking-tight">Derniers résultats</h2>
+      <section className="flex flex-col gap-3">
+        <TeamH2>Derniers résultats</TeamH2>
         {past.length === 0 && <p className="text-sm text-muted">Aucun résultat récent.</p>}
         {past.slice(0, 10).map((m) => (
           <MatchCard key={m.id} match={m} />
         ))}
       </section>
-    </div>
+    </TeamFrame>
   );
 }
