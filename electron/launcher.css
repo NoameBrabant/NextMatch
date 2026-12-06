@@ -117,3 +117,8 @@ a:hover { text-decoration: underline; text-underline-offset: 2px; }
 .secondary:hover:not(:disabled) { background: var(--card-hover); }
 .key-saved { display: flex; gap: 10px; align-items: center; padding: 2px 4px; color: var(--ok); font-size: 13px; font-weight: 600; }
 .key-saved.hidden { display: none; }
+.hint { color: var(--muted); font-size: 12.5px; font-weight: 600; margin: 0; padding: 0 4px; }
+.hint.hidden { display: none; }
+.skip { display: flex; align-items: center; gap: 8px; padding: 2px 4px; color: var(--muted); font-size: 13px; cursor: pointer; }
+.skip input { width: 15px; height: 15px; margin: 0; accent-color: var(--coral); cursor: pointer; }
+.primary { align-items: center; }

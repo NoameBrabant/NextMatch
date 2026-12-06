@@ -15,7 +15,7 @@
 
     <main>
       <h1>Bienvenue 👋</h1>
-      <p class="muted">Comment veux-tu lancer l'application ?</p>
+      <p class="muted">Ta clé football-data.org sert à afficher les matchs de foot.</p>
 
       <div id="key-saved" class="key-saved hidden">
         <span>✓ Clé football-data.org enregistrée</span>
@@ -28,14 +28,16 @@
         <a href="#" id="get-key">Obtenir une clé gratuite</a>
       </div>
 
+      <p id="no-key" class="hint hidden">Sans clé, seuls LoL et la F1 s'affichent.</p>
+
+      <label class="skip">
+        <input id="skip" type="checkbox" />
+        <span>Lancer directement la prochaine fois</span>
+      </label>
+
       <div class="choices">
-        <button id="real" class="choice primary">
-          <strong>Utiliser ma clé</strong>
-          <span>Vrais matchs : foot et LoL</span>
-        </button>
-        <button id="demo" class="choice secondary">
-          <strong>Mode démo</strong>
-          <span>Matchs fictifs, sans clé</span>
+        <button id="start" class="choice primary">
+          <strong>Lancer</strong>
         </button>
       </div>
 
