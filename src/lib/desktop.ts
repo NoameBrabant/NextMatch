@@ -2,7 +2,8 @@
 export interface DesktopApi {
   isDesktop: true;
   notify: (title: string, body: string) => void;
-  changeMode: () => void;
+  /** Rouvre la fenêtre de lancement pour modifier la clé football-data.org */
+  editKey: () => void;
   /** Accorde la barre de titre de la fenêtre au thème de l'app */
   setTheme?: (theme: "light" | "dark") => void;
 }

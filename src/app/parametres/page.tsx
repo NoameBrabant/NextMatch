@@ -43,7 +43,7 @@ export default function SettingsPage() {
     <div className="flex flex-col gap-6">
       <header>
         <h1 className="font-display text-3xl font-bold tracking-tight">Paramètres</h1>
-        <p className="mt-0.5 text-sm text-muted">Alertes avant les matchs, apparence et mode de l&apos;application.</p>
+        <p className="mt-0.5 text-sm text-muted">Alertes avant les matchs, apparence et clé football-data.org.</p>
       </header>
 
       <section className="flex flex-col gap-5 tile p-6">
@@ -123,16 +123,14 @@ export default function SettingsPage() {
       {isDesktop ? (
         <section className="flex items-center justify-between gap-4 tile p-6">
           <div>
-            <h2 className="font-semibold">Mode de l&apos;application</h2>
-            <p className="text-sm text-muted">
-              Passer du mode démo aux vraies données, ou changer ta clé football-data.org.
-            </p>
+            <h2 className="font-semibold">Clé football-data.org</h2>
+            <p className="text-sm text-muted">Modifier ta clé football-data.org, utilisée pour les matchs de foot.</p>
           </div>
           <button
-            onClick={() => getDesktop()?.changeMode()}
+            onClick={() => getDesktop()?.editKey()}
             className="shrink-0 rounded-full bg-accent px-4 py-1.5 text-sm font-semibold text-on-accent transition-all hover:-translate-y-px hover:brightness-105 active:scale-95"
           >
-            Changer de mode
+            Modifier la clé
           </button>
         </section>
       ) : null}

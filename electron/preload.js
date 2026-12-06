@@ -4,7 +4,7 @@ const { contextBridge, ipcRenderer } = require("electron");
 contextBridge.exposeInMainWorld("desktop", {
   isDesktop: true,
   notify: (title, body) => ipcRenderer.send("app:notify", { title, body }),
-  changeMode: () => ipcRenderer.send("app:change-mode"),
+  editKey: () => ipcRenderer.send("app:edit-key"),
   setTheme: (theme) => ipcRenderer.send("app:theme", theme),
 });
 

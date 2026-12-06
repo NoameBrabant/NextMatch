@@ -17,7 +17,6 @@ interface AppState {
   matches: Match[];
   teams: Team[];
   errors: string[];
-  demo: boolean;
   updatedAt: string | null;
   refresh: () => void;
   followed: string[];
@@ -59,7 +58,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           teams: [],
           f1: { season: "", sessions: [], drivers: [], constructors: [], driverStandings: [], constructorStandings: [] },
           errors: ["Impossible de joindre le serveur"],
-          demo: false,
           updatedAt: "",
         },
       );
@@ -87,7 +85,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       matches,
       teams,
       errors: data?.errors ?? [],
-      demo: data?.demo ?? false,
       updatedAt: data?.updatedAt ?? null,
       refresh,
       followed,

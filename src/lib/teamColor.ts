@@ -5,7 +5,7 @@ import type { Team } from "./types";
 
 /**
  * Couleur d'une équipe, pour les fondus et accents qui lui sont liés.
- * - Team.color quand les données la fournissent (F1, foot, LoL, démo).
+ * - Team.color quand les données la fournissent (F1, foot, LoL).
  * - Sinon : couleur dominante du logo (lue via /api/logo, sans blocage CORS),
  *   mise en cache dans localStorage.
  * - Repli : une couleur de la palette de l'app.

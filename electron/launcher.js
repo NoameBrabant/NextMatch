@@ -4,10 +4,17 @@ let savedKey = "";
 function showKeyInput(show) {
   $("key-block").classList.toggle("hidden", !show);
   $("key-saved").classList.toggle("hidden", show || !savedKey);
+  updateHint();
+}
+
+// Indication quand aucune clé n'est enregistrée ni saisie
+function updateHint() {
+  $("no-key").classList.toggle("hidden", !!($("key").value.trim() || savedKey));
 }
 
 window.launcher.getConfig().then((cfg) => {
   savedKey = cfg.footballKey || "";
+  $("skip").checked = !!cfg.skipLauncher;
   showKeyInput(!savedKey);
 });
 
@@ -21,34 +28,31 @@ $("change-key").addEventListener("click", (e) => {
   showKeyInput(true);
   $("key").focus();
 });
-$("key").addEventListener("input", () => ($("error").textContent = ""));
+$("key").addEventListener("input", () => {
+  $("error").textContent = "";
+  updateHint();
+});
 
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && document.activeElement === $("key")) $("real").click();
+  if (e.key === "Enter" && document.activeElement === $("key")) $("start").click();
   if (e.key === "Escape") window.launcher.quit();
 });
 
-async function start(mode, button) {
-  // La clé saisie remplace celle enregistrée ; en mode démo on garde la clé existante
+async function start() {
+  // La clé saisie remplace celle enregistrée ; sans clé, l'app affiche LoL et la F1
   const footballKey = $("key").value.trim() || savedKey;
-  if (mode === "real" && !footballKey) {
-    $("error").textContent = "Colle d'abord ta clé football-data.org.";
-    showKeyInput(true);
-    $("key").focus();
-    return;
-  }
+  const button = $("start");
   const label = button.querySelector("strong");
   const original = label.textContent;
-  $("real").disabled = $("demo").disabled = true;
+  button.disabled = true;
   label.textContent = "Démarrage…";
   $("error").textContent = "";
-  const res = await window.launcher.start({ mode, footballKey, skipLauncher: false });
+  const res = await window.launcher.start({ footballKey, skipLauncher: $("skip").checked });
   if (!res.ok) {
     $("error").textContent = res.error;
-    $("real").disabled = $("demo").disabled = false;
+    button.disabled = false;
     label.textContent = original;
   }
 }
 
-$("real").addEventListener("click", () => start("real", $("real")));
-$("demo").addEventListener("click", () => start("demo", $("demo")));
+$("start").addEventListener("click", start);

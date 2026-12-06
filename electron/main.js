@@ -1,5 +1,5 @@
 // Application de bureau NextMatch (Electron), façon Discord :
-// - une petite fenêtre de lancement pour choisir le mode (démo / vraies données)
+// - une petite fenêtre de lancement pour saisir la clé football-data.org
 // - le serveur Next.js tourne en arrière-plan, invisible
 // - fermer la fenêtre garde l'app dans la zone de notification pour les alertes
 const { app, BrowserWindow, Tray, Menu, ipcMain, shell, nativeImage, Notification, dialog, nativeTheme } = require("electron");
@@ -28,9 +28,8 @@ const systemTheme = () => (nativeTheme.shouldUseDarkColors ? "dark" : "light");
 app.setPath("userData", path.join(app.getPath("appData"), "calendrier-sport"));
 
 const DEFAULT_CONFIG = {
-  mode: "demo", // "demo" | "real"
   footballKey: "",
-  skipLauncher: false, // lancer directement sans afficher le choix du mode
+  skipLauncher: false, // lancer directement sans afficher la fenêtre de lancement
   minimizeToTray: true,
 };
 
@@ -133,7 +132,6 @@ async function startServer() {
       NODE_ENV: "production",
       PORT: String(port),
       HOSTNAME: "127.0.0.1",
-      DEMO_MODE: config.mode === "demo" ? "1" : "0",
       FOOTBALL_DATA_API_KEY: config.footballKey || "",
     },
   });
@@ -238,7 +236,7 @@ function createTray() {
   tray.setContextMenu(
     Menu.buildFromTemplate([
       { label: `Ouvrir ${APP_NAME}`, click: showMain },
-      { label: "Changer de mode…", click: showLauncher },
+      { label: "Modifier la clé…", click: showLauncher },
       { type: "separator" },
       {
         label: "Quitter",
@@ -257,7 +255,6 @@ ipcMain.handle("launcher:get-config", () => config);
 
 ipcMain.handle("launcher:start", async (_e, choice) => {
   saveConfig({
-    mode: choice.mode === "real" ? "real" : "demo",
     footballKey: String(choice.footballKey || "").trim(),
     skipLauncher: !!choice.skipLauncher,
     minimizeToTray: choice.minimizeToTray !== false,
@@ -293,7 +290,7 @@ ipcMain.on("app:notify", (_e, payload) => {
   n.show();
 });
 
-ipcMain.on("app:change-mode", showLauncher);
+ipcMain.on("app:edit-key", showLauncher);
 
 // La page signale son thème (jour / nuit) : la barre de titre suit
 ipcMain.on("app:theme", (e, theme) => {
