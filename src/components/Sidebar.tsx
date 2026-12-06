@@ -29,7 +29,7 @@ export function SidebarShell({ pathname }: { pathname: string | null }) {
 
   return (
     <>
-      <aside className="hidden shrink-0 flex-col gap-2 md:flex md:h-full md:w-64 md:py-2 md:pl-2">
+      <aside className="hidden shrink-0 flex-col gap-3.5 md:flex md:h-full md:w-64 md:py-3.5 md:pl-3.5">
         {/* Navigation principale */}
         <nav className="flex flex-col gap-0.5 rounded-2xl bg-surface p-2 ring-1 ring-line" aria-label="Navigation principale">
           <div className="flex items-center gap-2.5 px-3 pt-2 pb-3">

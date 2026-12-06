@@ -41,7 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Suspense fallback={<SidebarShell pathname={null} />}>
               <Sidebar />
             </Suspense>
-            <main className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-surface md:my-2 md:mr-2 md:rounded-2xl md:ring-1 md:ring-line">
+            <main className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-surface md:my-3.5 md:mr-3.5 md:ml-3.5 md:rounded-2xl md:ring-1 md:ring-line">
               <StatusBar />
               <div className="mx-auto w-full max-w-4xl flex-1 px-4 pt-6 pb-24 md:px-8 md:pb-8">
                 {children}
