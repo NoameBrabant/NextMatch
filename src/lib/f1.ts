@@ -392,8 +392,59 @@ interface ODriver {
   headshot_url: string | null;
 }
 
+/**
+ * OpenF1 bloque tout accès anonyme pendant une séance en direct (HTTP 401) :
+ * on garde la dernière réponse réussie sur disque et on la resert dans ce cas.
+ */
 async function loadOpenF1Drivers(): Promise<ODriver[]> {
-  return fetchJson<ODriver[]>(`${OPENF1}/drivers?session_key=latest`, { label: "OpenF1", retries: 1 });
+  try {
+    const list = await fetchJson<ODriver[]>(`${OPENF1}/drivers?session_key=latest`, { label: "OpenF1", retries: 1 });
+    if (list.length) await diskWrite("openf1-drivers", list);
+    return list;
+  } catch (err) {
+    const saved = await diskRead<ODriver[]>("openf1-drivers");
+    if (saved) return saved;
+    throw err;
+  }
+}
+
+/** Couleurs des écuries si OpenF1 est indisponible (identifiants Jolpica). */
+const F1_TEAM_COLORS: Record<string, string> = {
+  mercedes: "#27F4D2",
+  ferrari: "#E8002D",
+  red_bull: "#3671C6",
+  mclaren: "#FF8000",
+  rb: "#6692FF",
+  alpine: "#0093CC",
+  haas: "#B6BABD",
+  audi: "#F50537",
+  williams: "#64C4FF",
+  aston_martin: "#229971",
+  cadillac: "#C8A75A",
+  sauber: "#52E252",
+};
+
+/**
+ * Photo d'un pilote, depuis formula1.com (indépendant d'OpenF1) :
+ * common/f1/{année}/{écurie}/{code}/{année}{écurie}{code}right.webp, recadrée sur le visage.
+ * Le code est formé des 3 premières lettres du prénom et du nom + "01" (ex. lannor01).
+ * Si l'image n'existe pas, formula1.com renvoie une silhouette par défaut.
+ */
+function driverHeadshot(d: JDriver, constructorId: string, season: string): string {
+  const letters = (x: string) =>
+    x
+      .normalize("NFD")
+      .replace(/[^a-zA-Z]/g, "")
+      .toLowerCase()
+      .slice(0, 3);
+  const code = `${letters(d.givenName)}${letters(d.familyName)}01`;
+  const slug = LOGO_SLUGS[constructorId] ?? constructorId.replace(/_/g, "");
+  const year = Math.min(Number(season) || LOGO_SEASON, LOGO_SEASON);
+  return (
+    `https://media.formula1.com/image/upload/c_thumb,g_face,w_256,h_256/q_auto/` +
+    `d_common:f1:${year}:fallback:driver:${year}fallbackdriverright.webp/v1740000001/` +
+    `common/f1/${year}/${slug}/${code}/${year}${slug}${code}right.webp`
+  );
 }
 
 // --- Assemblage -------------------------------------------------------------------
@@ -430,6 +481,7 @@ async function loadBase(): Promise<Base> {
   const csList = cs.MRData.StandingsTable.StandingsLists[0]?.ConstructorStandings ?? [];
   for (const c of csList) {
     const t = constructorTeam(c.Constructor, season);
+    t.color = F1_TEAM_COLORS[c.Constructor.constructorId] ?? null;
     teams.set(t.id, t);
   }
   for (const d of dsList) {
@@ -437,6 +489,8 @@ async function loadBase(): Promise<Base> {
     const last = d.Constructors.at(-1);
     if (last) {
       t.teamId = `f1-team-${last.constructorId}`;
+      t.logo = driverHeadshot(d.Driver, last.constructorId, season);
+      t.color = F1_TEAM_COLORS[last.constructorId] ?? null;
       if (!teams.has(t.teamId)) teams.set(t.teamId, constructorTeam(last, season));
     }
     drivers.set(t.id, t);
@@ -448,10 +502,10 @@ async function loadBase(): Promise<Base> {
     for (const d of drivers.values()) {
       const o = od.find((x) => x.name_acronym === d.shortName);
       if (!o) continue;
-      d.logo = o.headshot_url;
-      d.color = o.team_colour ? `#${o.team_colour}` : null;
+      if (!d.logo) d.logo = o.headshot_url;
+      if (o.team_colour) d.color = `#${o.team_colour}`;
       const team = d.teamId ? teams.get(d.teamId) : undefined;
-      if (team && !team.color && d.color) team.color = d.color;
+      if (team && o.team_colour) team.color = `#${o.team_colour}`;
     }
   } catch (err) {
     console.error(err);
