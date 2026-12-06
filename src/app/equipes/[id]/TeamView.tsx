@@ -8,6 +8,7 @@ import { MatchCard } from "@/components/MatchCard";
 import { SportBadge } from "@/components/SportBadge";
 import { useNow } from "@/components/useNow";
 import { leagueName } from "@/lib/leagues";
+import { MatchListSkeleton, Skeleton } from "@/components/Skeleton";
 
 export function TeamView() {
   const params = useParams<{ id: string }>();
@@ -16,7 +17,19 @@ export function TeamView() {
   const now = useNow();
   const team = teams.find((t) => t.id === id);
 
-  if (loading) return <p className="text-muted">Chargement…</p>;
+  if (loading)
+    return (
+      <div className="flex flex-col gap-8">
+        <div className="flex items-end gap-6 pt-6">
+          <Skeleton className="h-24 w-24 rounded-full" />
+          <div className="flex flex-1 flex-col gap-3">
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-9 w-64" />
+          </div>
+        </div>
+        <MatchListSkeleton count={3} />
+      </div>
+    );
   if (!team) return <p className="text-muted">Équipe introuvable.</p>;
 
   const games = matches.filter((m) => m.home.team.id === id || m.away.team.id === id);

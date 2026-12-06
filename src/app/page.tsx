@@ -8,6 +8,16 @@ import { EmptyState } from "@/components/EmptyState";
 import { TeamLogo } from "@/components/TeamLogo";
 import { SportBadge } from "@/components/SportBadge";
 import { useNow } from "@/components/useNow";
+import { MatchListSkeleton, Skeleton } from "@/components/Skeleton";
+import { MonthView, WeekView } from "@/components/CalendarGrid";
+import { useStored } from "@/lib/storage";
+
+type View = "list" | "week" | "month";
+const VIEWS: { value: View; label: string }[] = [
+  { value: "list", label: "Liste" },
+  { value: "week", label: "Semaine" },
+  { value: "month", label: "Mois" },
+];
 import { groupByDay, dayLabel, timeLabel, untilLabel } from "@/lib/format";
 
 const HORIZON_DAYS = 30;
@@ -16,7 +26,14 @@ export default function CalendarPage() {
   const { loading, myMatches, matches, followed } = useApp();
   const [sport, setSport] = useState<SportFilter>("all");
   const [scope, setScope] = useState<"mine" | "all">("mine");
+  const [view, setView] = useStored<View>("cs:view", "list");
   const now = useNow();
+
+  // Vues grille : tous les matchs (passés compris) de la sélection
+  const gridMatches = useMemo(
+    () => (scope === "mine" ? myMatches : matches).filter((m) => sport === "all" || m.sport === sport),
+    [myMatches, matches, scope, sport],
+  );
 
   const upcoming = useMemo(() => {
     if (!now) return [];
@@ -38,15 +55,30 @@ export default function CalendarPage() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold">Calendrier</h1>
-          <p className="text-sm text-muted">Les {HORIZON_DAYS} prochains jours</p>
+          <p className="text-sm text-muted">
+            {view === "list" ? `Les ${HORIZON_DAYS} prochains jours` : "Navigue dans le calendrier, clique un jour"}
+          </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <div className="flex rounded-full bg-panel-2 p-1 text-sm" role="tablist" aria-label="Affichage">
+            {VIEWS.map((v) => (
+              <button
+                key={v.value}
+                role="tab"
+                aria-selected={view === v.value}
+                onClick={() => setView(v.value)}
+                className={`rounded-full px-3 py-1 font-medium transition-colors ${view === v.value ? "bg-accent text-white" : "text-muted hover:text-white"}`}
+              >
+                {v.label}
+              </button>
+            ))}
+          </div>
           <div className="flex rounded-full bg-panel-2 p-1 text-sm">
             {(["mine", "all"] as const).map((s) => (
               <button
                 key={s}
                 onClick={() => setScope(s)}
-                className={`rounded-full px-3 py-1 font-medium ${scope === s ? "bg-panel-3 text-white" : "text-muted"}`}
+                className={`rounded-full px-3 py-1 font-medium transition-colors ${scope === s ? "bg-panel-3 text-white" : "text-muted hover:text-white"}`}
               >
                 {s === "mine" ? "Mes équipes" : "Toutes les ligues"}
               </button>
@@ -56,14 +88,21 @@ export default function CalendarPage() {
         </div>
       </header>
 
-      {loading ? (
-        <p className="text-muted">Chargement des matchs…</p>
+      {loading || !now ? (
+        <div className="flex flex-col gap-6">
+          <Skeleton className="h-44 w-full rounded-2xl" />
+          <MatchListSkeleton count={3} />
+        </div>
       ) : scope === "mine" && followed.length === 0 ? (
         <EmptyState
           title="Choisis tes équipes"
           text="Suis tes clubs de foot et tes équipes LoL préférés pour voir leurs prochains matchs ici et être prévenu avant le coup d'envoi."
           cta={{ href: "/equipes", label: "Choisir des équipes" }}
         />
+      ) : view === "month" ? (
+        <MonthView matches={gridMatches} now={now} />
+      ) : view === "week" ? (
+        <WeekView matches={gridMatches} now={now} />
       ) : upcoming.length === 0 ? (
         <EmptyState
           title="Aucun match prévu"

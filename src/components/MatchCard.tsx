@@ -27,7 +27,7 @@ export function MatchCard({ match, now }: { match: Match; now?: number }) {
   const live = match.status === "live";
 
   return (
-    <article className="group rounded-xl bg-panel-2 px-4 py-3 transition hover:bg-panel-3">
+    <article className={`group rounded-xl bg-panel-2 px-4 py-3 transition hover:bg-panel-3 ${live ? "ring-1 ring-live/40" : ""}`}>
       <div className="mb-2 flex items-center justify-between gap-2 text-xs text-muted">
         <div className="flex items-center gap-2">
           <SportBadge sport={match.sport} label={match.leagueName} />

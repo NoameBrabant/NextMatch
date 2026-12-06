@@ -5,15 +5,23 @@ import { useApp } from "./AppProvider";
 import { readStoredOnce, writeStored } from "@/lib/storage";
 import type { Match } from "@/lib/types";
 import { timeLabel } from "@/lib/format";
+import { getDesktop } from "@/lib/desktop";
+import { BellIcon, CloseIcon } from "./Icons";
 
 const NOTIFIED_KEY = "cs:notified";
 const CHECK_MS = 30 * 1000;
+/** Durée d'affichage d'une bannière dans l'app */
+const TOAST_MS = 15 * 1000;
 
 function title(m: Match) {
   return `${m.home.team.shortName} vs ${m.away.team.shortName}`;
 }
 
 async function showSystemNotification(m: Match, body: string) {
+  // App de bureau : notification Windows native, même fenêtre fermée
+  const desktop = getDesktop();
+  if (desktop) return desktop.notify(title(m), body);
+
   if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
   const options: NotificationOptions = {
     body,
@@ -68,23 +76,33 @@ export function Notifier() {
     return () => clearInterval(id);
   }, [myMatches, alerts]);
 
+  const dismiss = (id: string) => setToasts((all) => all.filter((x) => x.id !== id));
+
   if (!toasts.length) return null;
   return (
-    <div className="fixed right-4 bottom-4 z-50 flex flex-col gap-2">
+    <div className="fixed right-4 bottom-20 z-50 flex flex-col gap-2 md:bottom-4" role="status" aria-live="polite">
       {toasts.map((t) => (
         <div
           key={t.id}
-          className="flex items-center gap-3 rounded-lg border border-white/10 bg-panel-2 px-4 py-3 text-sm shadow-2xl"
+          className="group relative flex animate-toast-in items-center gap-3 overflow-hidden rounded-xl border border-white/10 bg-panel-2/95 py-3 pr-3 pl-4 text-sm shadow-2xl shadow-black/50 backdrop-blur"
         >
-          <span className="text-lg">🔔</span>
-          <span>{t.text}</span>
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent/20 text-accent">
+            <BellIcon size={16} />
+          </span>
+          <span className="font-medium">{t.text}</span>
           <button
-            onClick={() => setToasts((all) => all.filter((x) => x.id !== t.id))}
-            className="ml-2 text-muted hover:text-white"
+            onClick={() => dismiss(t.id)}
+            className="ml-2 rounded-md p-1 text-muted transition hover:bg-white/10 hover:text-white"
             aria-label="Fermer"
           >
-            ✕
+            <CloseIcon size={14} />
           </button>
+          {/* Barre de temps restant ; se met en pause au survol */}
+          <span
+            className="absolute bottom-0 left-0 h-0.5 w-full origin-left bg-accent/70 group-hover:[animation-play-state:paused]"
+            style={{ animation: `toast-timer ${TOAST_MS}ms linear forwards` }}
+            onAnimationEnd={() => dismiss(t.id)}
+          />
         </div>
       ))}
     </div>

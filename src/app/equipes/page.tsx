@@ -8,9 +8,11 @@ import { TeamLogo } from "@/components/TeamLogo";
 import { FollowButton } from "@/components/FollowButton";
 import { SportBadge } from "@/components/SportBadge";
 import { ALL_LEAGUES } from "@/lib/leagues";
+import { TeamGridSkeleton } from "@/components/Skeleton";
+import { SearchIcon } from "@/components/Icons";
 
 export default function TeamsPage() {
-  const { loading, teams, followed } = useApp();
+  const { loading, teams, followed, isFollowed } = useApp();
   const [sport, setSport] = useState<SportFilter>("all");
   const [query, setQuery] = useState("");
 
@@ -38,18 +40,25 @@ export default function TeamsPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Rechercher une équipe…"
-            className="w-full max-w-xs rounded-full bg-panel-2 px-4 py-2 text-sm outline-none placeholder:text-muted focus:ring-2 focus:ring-white/30"
-          />
+          <label className="relative w-full max-w-xs">
+            <SearchIcon size={16} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Rechercher une équipe…"
+              aria-label="Rechercher une équipe"
+              className="w-full rounded-full bg-panel-2 py-2 pr-4 pl-10 text-sm outline-none placeholder:text-muted focus:ring-2 focus:ring-accent/60"
+            />
+          </label>
           <Filters value={sport} onChange={setSport} />
         </div>
       </header>
 
-      {loading && <p className="text-muted">Chargement des équipes…</p>}
-      {!loading && byLeague.length === 0 && <p className="text-muted">Aucune équipe trouvée.</p>}
+      {loading && <TeamGridSkeleton />}
+      {!loading && byLeague.length === 0 && (
+        <p className="text-muted">Aucune équipe ne correspond à « {query.trim()} ».</p>
+      )}
 
       {byLeague.map(({ league, teams }) => (
         <section key={league.code} className="flex flex-col gap-3">
@@ -61,7 +70,9 @@ export default function TeamsPage() {
               <Link
                 key={t.id}
                 href={`/equipes/${encodeURIComponent(t.id)}`}
-                className="flex items-center gap-3 rounded-xl bg-panel-2 p-3 transition hover:bg-panel-3"
+                className={`flex items-center gap-3 rounded-xl p-3 ring-1 transition hover:-translate-y-0.5 hover:bg-panel-3 ${
+                  isFollowed(t.id) ? "bg-accent/10 ring-accent/40" : "bg-panel-2 ring-transparent"
+                }`}
               >
                 <TeamLogo team={t} size={40} />
                 <span className="min-w-0 flex-1 truncate text-sm font-semibold">{t.name}</span>

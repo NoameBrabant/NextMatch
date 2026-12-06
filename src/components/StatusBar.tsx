@@ -8,7 +8,7 @@ export function StatusBar() {
   return (
     <div className="flex flex-col gap-1 border-b border-white/5 px-4 py-2 text-xs md:px-8">
       {demo && (
-        <p className="text-accent">Mode démo : les matchs affichés sont fictifs (DEMO_MODE=1).</p>
+        <p className="text-accent">Mode démo : les matchs affichés sont fictifs. Change de mode dans Paramètres.</p>
       )}
       {errors.map((e) => (
         <p key={e} className="text-amber-300">

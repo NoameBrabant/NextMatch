@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { TeamLogo } from "@/components/TeamLogo";
 import { groupByDay } from "@/lib/format";
 import { useNow } from "@/components/useNow";
+import { MatchListSkeleton } from "@/components/Skeleton";
 import type { Match, Team } from "@/lib/types";
 
 const PERIODS = [
@@ -71,7 +72,7 @@ export default function RecapPage() {
               <button
                 key={p.days}
                 onClick={() => setPeriod(p.days)}
-                className={`rounded-full px-3 py-1 font-medium ${period === p.days ? "bg-panel-3 text-white" : "text-muted"}`}
+                className={`rounded-full px-3 py-1 font-medium transition-colors ${period === p.days ? "bg-panel-3 text-white" : "text-muted hover:text-white"}`}
               >
                 {p.label}
               </button>
@@ -82,7 +83,7 @@ export default function RecapPage() {
       </header>
 
       {loading ? (
-        <p className="text-muted">Chargement…</p>
+        <MatchListSkeleton />
       ) : followedTeams.length === 0 ? (
         <EmptyState
           title="Aucune équipe suivie"
