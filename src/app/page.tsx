@@ -3,11 +3,10 @@
 import { useMemo, useState } from "react";
 import { useApp } from "@/components/AppProvider";
 import { EventCard } from "@/components/EventCard";
+import { NextMatchHero, NextSessionHero } from "@/components/NextHero";
 import { isSession, type CalendarEvent } from "@/lib/events";
 import { Filters, type SportFilter } from "@/components/Filters";
 import { EmptyState } from "@/components/EmptyState";
-import { TeamLogo } from "@/components/TeamLogo";
-import { SportBadge, SportIcon } from "@/components/SportBadge";
 import { useNow } from "@/components/useNow";
 import { MatchListSkeleton, Skeleton } from "@/components/Skeleton";
 import { MonthView, WeekView } from "@/components/CalendarGrid";
@@ -20,7 +19,7 @@ const VIEWS: { value: View; label: string }[] = [
   { value: "week", label: "Semaine" },
   { value: "month", label: "Mois" },
 ];
-import { groupByDay, dayLabel, timeLabel, untilLabel } from "@/lib/format";
+import { groupByDay } from "@/lib/format";
 
 const HORIZON_DAYS = 30;
 const SCOPES: { value: "mine" | "all"; label: string }[] = [
@@ -76,7 +75,7 @@ export default function CalendarPage() {
 
       {loading || !now ? (
         <div className="flex flex-col gap-6">
-          <Skeleton className="h-48 w-full rounded-2xl" />
+          <Skeleton className="h-56 w-full rounded-[18px]" />
           <MatchListSkeleton count={3} />
         </div>
       ) : scope === "mine" && followed.length === 0 ? (
@@ -107,67 +106,8 @@ export default function CalendarPage() {
             </section>
           )}
 
-          {next && isSession(next) && (
-            <section aria-label="Prochaine séance" className="relative overflow-hidden rounded-2xl p-6 ring-1 ring-line hero-f1">
-              <div className="mb-5 flex items-center justify-between">
-                <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-ink uppercase">
-                  <span className="h-1.5 w-1.5 rounded-full bg-accent" /> Prochaine séance
-                </div>
-                <SportBadge sport="f1" label={`Manche ${next.round}`} />
-              </div>
-              <div className="flex flex-wrap items-center justify-between gap-6">
-                <div className="flex min-w-0 items-center gap-4">
-                  <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-f1-soft text-f1 ring-1 ring-line">
-                    <SportIcon sport="f1" size={30} />
-                  </span>
-                  <div className="min-w-0">
-                    <div className="font-display text-2xl font-bold tracking-tight">{next.name}</div>
-                    <div className="truncate text-sm font-medium text-ink/80">
-                      {next.grandPrix} · {next.circuit}
-                    </div>
-                  </div>
-                </div>
-                <div className="flex flex-col items-center">
-                  <span className="font-display text-4xl font-bold tracking-tight tabular-nums">{timeLabel(next.startTime)}</span>
-                  <span className="text-sm font-medium text-ink/80">{dayLabel(next.startTime)}</span>
-                  <span className="mt-2 rounded-full bg-accent px-3 py-0.5 text-xs font-bold text-on-accent">
-                    {untilLabel(next.startTime, now)}
-                  </span>
-                </div>
-              </div>
-            </section>
-          )}
-
-          {next && !isSession(next) && (
-            <section
-              aria-label="Prochain match"
-              className={`relative overflow-hidden rounded-2xl p-6 ring-1 ring-line ${next.sport === "foot" ? "hero-foot" : "hero-lol"}`}
-            >
-              <div className="mb-5 flex items-center justify-between">
-                <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-ink uppercase">
-                  <span className="h-1.5 w-1.5 rounded-full bg-accent" /> Prochain match
-                </div>
-                <SportBadge sport={next.sport} label={next.leagueName} />
-              </div>
-              <div className="flex items-center justify-between gap-4">
-                <div className="flex flex-1 flex-col items-center gap-2 text-center">
-                  <TeamLogo team={next.home.team} size={64} />
-                  <span className="font-display font-semibold">{next.home.team.name}</span>
-                </div>
-                <div className="flex flex-col items-center">
-                  <span className="font-display text-4xl font-bold tracking-tight tabular-nums">{timeLabel(next.startTime)}</span>
-                  <span className="text-sm font-medium text-ink/80">{dayLabel(next.startTime)}</span>
-                  <span className="mt-2 rounded-full bg-accent px-3 py-0.5 text-xs font-bold text-on-accent">
-                    {untilLabel(next.startTime, now)}
-                  </span>
-                </div>
-                <div className="flex flex-1 flex-col items-center gap-2 text-center">
-                  <TeamLogo team={next.away.team} size={64} />
-                  <span className="font-display font-semibold">{next.away.team.name}</span>
-                </div>
-              </div>
-            </section>
-          )}
+          {next && isSession(next) && <NextSessionHero session={next} now={now} />}
+          {next && !isSession(next) && <NextMatchHero match={next} now={now} />}
 
           {days.map((d) => (
             <section key={d.key} className="flex flex-col gap-2">

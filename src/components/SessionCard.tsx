@@ -6,6 +6,8 @@ import { SportBadge } from "./SportBadge";
 import { TeamLogo } from "./TeamLogo";
 import { useApp } from "./AppProvider";
 import { StarIcon } from "./Icons";
+import type { CSSProperties } from "react";
+import { readableTeamColor } from "@/lib/teamColor";
 
 function isFav(r: F1Result, isFollowed: (id: string) => boolean) {
   return isFollowed(r.driver.id) || isFollowed(r.constructor.id);
@@ -32,7 +34,10 @@ export function ResultRow({ r, fav }: { r: F1Result; fav: boolean }) {
 }
 
 export function SessionCard({ session, now, full = false }: { session: F1Session; now?: number; full?: boolean }) {
-  const { isFollowed } = useApp();
+  const { isFollowed, f1 } = useApp();
+  // Fondu à la couleur de l'écurie suivie qui participe, sinon aux couleurs de l'app
+  const favTeam = [...f1.constructors, ...f1.drivers].find((t) => isFollowed(t.id) && session.participants.includes(t.id));
+  const glow = favTeam?.color ? readableTeamColor(favTeam.color) : "var(--coral)";
   const finished = session.status === "finished";
   const live = session.status === "live";
   const results = session.results ?? [];
@@ -42,11 +47,10 @@ export function SessionCard({ session, now, full = false }: { session: F1Session
 
   return (
     <article
-      className={`group rounded-xl bg-surface-2 px-4 py-3 ring-1 ring-inset transition-all duration-200 hover:-translate-y-0.5 hover:bg-surface-3 hover:shadow-lg hover:shadow-shadow ${
-        live ? "ring-live/50" : "ring-line"
-      }`}
+      className={`tile tile-link tile-edge glow-duo px-5 pt-4 pb-4 ${live ? "outline-2 -outline-offset-2 outline-live/60" : ""}`}
+      style={{ "--tc-a": glow, "--tc-b": "var(--peach)" } as CSSProperties}
     >
-      <div className="mb-2 flex items-center justify-between gap-2 text-xs text-muted">
+      <div className="mb-3 flex items-center justify-between gap-2 text-xs text-muted">
         <div className="flex min-w-0 items-center gap-2">
           <SportBadge sport="f1" label={session.leagueName} />
           <span className="truncate">Manche {session.round}</span>
@@ -56,16 +60,16 @@ export function SessionCard({ session, now, full = false }: { session: F1Session
             <span className="h-2 w-2 animate-pulse rounded-full bg-live" /> EN DIRECT
           </span>
         ) : finished ? (
-          <span className="shrink-0">Terminé</span>
+          <span className="shrink-0 font-medium">Terminé</span>
         ) : (
-          <span className="shrink-0">{untilLabel(session.startTime, now)}</span>
+          <span className="shrink-0 font-medium">{untilLabel(session.startTime, now)}</span>
         )}
       </div>
 
       <div className="flex items-center gap-4">
         <div className="min-w-0 flex-1">
-          <div className={`font-display tracking-tight ${isMain ? "text-lg font-bold" : "font-semibold"}`}>{session.name}</div>
-          <div className="truncate text-sm text-muted">
+          <div className={`font-display leading-tight tracking-tight ${isMain ? "text-xl font-bold" : "text-lg font-semibold"}`}>{session.name}</div>
+          <div className="mt-0.5 truncate text-sm text-muted">
             {session.grandPrix} · {session.location}
           </div>
         </div>
@@ -74,20 +78,20 @@ export function SessionCard({ session, now, full = false }: { session: F1Session
             {podium.map((r) => (
               <li key={r.driver.id} className="flex items-center gap-1.5 text-sm font-semibold">
                 <span className="text-xs font-bold text-muted">P{r.position}</span>
-                <TeamLogo team={r.driver} size={26} />
+                <TeamLogo team={r.driver} size={30} />
                 <span className={`hidden sm:inline ${isFav(r, isFollowed) ? "text-accent-ink" : ""}`}>{r.driver.shortName}</span>
               </li>
             ))}
           </ol>
         ) : !finished ? (
-          <div className="w-20 shrink-0 rounded-lg bg-surface px-2 py-1 text-center text-sm font-bold tabular-nums ring-1 ring-line">
+          <div className="w-24 shrink-0 text-center font-display text-2xl leading-none font-bold tracking-tight tabular-nums">
             {timeLabel(session.startTime)}
           </div>
         ) : null}
       </div>
 
       {finished && !full && favs.length > 0 && (
-        <p className="mt-2 border-t border-line pt-2 text-xs text-muted">
+        <p className="mt-3 border-t border-line pt-2.5 text-sm text-muted">
           Tes favoris :{" "}
           {favs.map((r, i) => (
             <span key={r.driver.id} className="font-semibold text-ink">

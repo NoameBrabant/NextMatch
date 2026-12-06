@@ -1,7 +1,10 @@
+"use client";
+
 import type { Team } from "@/lib/types";
-import { SPORT_TONE } from "./SportBadge";
+import { useTeamColor } from "@/lib/teamColor";
 
 export function TeamLogo({ team, size = 32 }: { team: Team; size?: number }) {
+  const color = useTeamColor(team);
   if (team.logo) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
@@ -22,13 +25,19 @@ export function TeamLogo({ team, size = 32 }: { team: Team; size?: number }) {
       />
     );
   }
-  // F1 sans image : pastille cerclée de la couleur de l'écurie
-  const ring = team.sport === "f1" && team.color ? `inset 0 0 0 ${Math.max(2, size / 14)}px ${team.color}` : undefined;
+  // Sans image : pastille teintée à la couleur de l'équipe (cerclée pour la F1)
+  const ring = team.sport === "f1" ? `inset 0 0 0 ${Math.max(2, size / 14)}px ${color}` : `inset 0 0 0 1px color-mix(in oklab, ${color} 45%, transparent)`;
   const label = team.sport === "f1" && team.kind === "driver" && team.number != null ? String(team.number) : team.shortName.slice(0, 3);
   return (
     <span
-      className={`flex shrink-0 items-center justify-center rounded-full font-bold ${SPORT_TONE[team.sport]}`}
-      style={{ width: size, height: size, fontSize: size * 0.32, boxShadow: ring }}
+      className="flex shrink-0 items-center justify-center rounded-full font-bold text-ink"
+      style={{
+        width: size,
+        height: size,
+        fontSize: size * 0.32,
+        boxShadow: ring,
+        background: `color-mix(in oklab, ${color} 24%, var(--card))`,
+      }}
     >
       {label}
     </span>

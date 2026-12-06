@@ -6,6 +6,7 @@ import { dayKey, dayLabel, timeLabel } from "@/lib/format";
 import { EventCard } from "./EventCard";
 import { useApp } from "./AppProvider";
 import { ChevronLeftIcon, ChevronRightIcon } from "./Icons";
+import { useMatchColors } from "@/lib/teamColor";
 
 const WEEKDAYS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 const monthFmt = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" });
@@ -47,20 +48,29 @@ function useByDay(matches: CalendarEvent[]) {
 function MatchChip({ match }: { match: CalendarEvent }) {
   const { isFollowed } = useApp();
   if (isSession(match)) return <SessionChip session={match} mine={match.participants.some(isFollowed)} />;
-  const mine = isFollowed(match.home.team.id) || isFollowed(match.away.team.id);
+  return <GameChip match={match} mine={isFollowed(match.home.team.id) || isFollowed(match.away.team.id)} />;
+}
+
+const CHIP =
+  "flex items-center gap-1 truncate rounded-lg px-1.5 py-[3px] text-[11px] leading-tight font-semibold text-ink shadow-[inset_0_0_0_1px_var(--line)]";
+
+function GameChip({ match, mine }: { match: Extract<CalendarEvent, { home: unknown }>; mine: boolean }) {
+  const [home, away] = useMatchColors(match.home.team, match.away.team);
   const done = match.status === "finished";
   const live = match.status === "live";
   return (
     <div
-      className={`flex items-center gap-1 truncate rounded-md border-l-2 px-1.5 py-0.5 text-[11px] leading-tight font-semibold ${
-        match.sport === "foot" ? "border-accent bg-foot-soft text-ink" : "border-lol bg-lol-soft text-ink"
-      } ${done ? "border-transparent font-medium" : ""} ${mine ? "ring-1 ring-accent/60 ring-inset" : ""}`}
+      className={`${CHIP} ${mine ? "font-bold shadow-[inset_0_0_0_1px_var(--accent)]" : ""}`}
+      style={{
+        backgroundColor: "var(--card)",
+        backgroundImage: `linear-gradient(90deg, color-mix(in oklab, ${home} 30%, transparent), color-mix(in oklab, ${away} 30%, transparent))`,
+      }}
       title={`${match.home.team.name} - ${match.away.team.name} · ${match.leagueName}`}
     >
       {live ? (
         <span className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-live" />
       ) : (
-        <span className="shrink-0 font-medium tabular-nums">{done ? "" : timeLabel(match.startTime)}</span>
+        !done && <span className="shrink-0 font-medium tabular-nums">{timeLabel(match.startTime)}</span>
       )}
       <span className="truncate">
         {match.home.team.shortName}
@@ -77,9 +87,11 @@ function SessionChip({ session, mine }: { session: Extract<CalendarEvent, { spor
   const winner = done ? session.results?.[0]?.driver.shortName : null;
   return (
     <div
-      className={`flex items-center gap-1 truncate rounded-md border-l-2 border-f1 bg-f1-soft px-1.5 py-0.5 text-[11px] leading-tight font-semibold text-ink ${
-        done ? "border-transparent font-medium" : ""
-      } ${mine ? "ring-1 ring-accent/60 ring-inset" : ""}`}
+      className={`${CHIP} ${mine ? "font-bold shadow-[inset_0_0_0_1px_var(--accent)]" : ""}`}
+      style={{
+        backgroundColor: "var(--card)",
+        backgroundImage: "linear-gradient(90deg, color-mix(in oklab, var(--coral) 28%, transparent), color-mix(in oklab, var(--peach) 22%, transparent))",
+      }}
       title={`${session.grandPrix} · ${session.name}`}
     >
       {live ? (
@@ -131,7 +143,7 @@ function DayDetail({ day, matches, now }: { day: string; matches: CalendarEvent[
     <section key={day} className="flex animate-fade-in flex-col gap-2">
       <h3 className="text-xs font-bold tracking-wider text-muted uppercase">{dayLabel(`${day}T12:00:00`)}</h3>
       {matches.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-line bg-surface-2 px-4 py-6 text-center text-sm text-muted">Aucun match ce jour-là.</p>
+        <p className="rounded-2xl border border-dashed border-line px-4 py-6 text-center text-sm text-muted">Aucun match ce jour-là.</p>
       ) : (
         matches.map((m) => <EventCard key={m.id} event={m} now={now} />)
       )}
@@ -164,7 +176,7 @@ export function MonthView({ matches, now }: { matches: CalendarEvent[]; now: num
           setSelected(todayKey);
         }}
       />
-      <div className="overflow-hidden rounded-2xl bg-surface-2 ring-1 ring-line">
+      <div className="tile">
         <div className="grid grid-cols-7 border-b border-line text-center text-xs font-bold tracking-wider text-muted uppercase">
           {WEEKDAYS.map((d) => (
             <div key={d} className="py-2">
@@ -187,7 +199,7 @@ export function MonthView({ matches, now }: { matches: CalendarEvent[]; now: num
                 aria-pressed={isSel}
                 aria-label={`${d.getDate()} ${capitalize(monthFmt.format(d))}, ${list.length} match${list.length > 1 ? "s" : ""}`}
                 className={`flex min-h-24 flex-col gap-1 border-r border-b border-line p-1.5 text-left transition-colors [&:nth-child(7n)]:border-r-0 ${
-                  isSel ? "bg-accent-soft" : "hover:bg-surface-3"
+                  isSel ? "bg-accent-soft" : "hover:bg-card-hover"
                 } ${outside ? "opacity-60" : ""}`}
               >
                 <span
@@ -234,7 +246,7 @@ export function WeekView({ matches, now }: { matches: CalendarEvent[]; now: numb
           return (
             <div
               key={k}
-              className={`flex min-h-40 flex-col gap-1.5 rounded-xl p-2 ring-1 ring-inset ${isToday ? "bg-accent-soft ring-accent/50" : "bg-surface-2 ring-line"}`}
+              className={`tile flex min-h-44 flex-col gap-1.5 p-2 ${isToday ? "shadow-[inset_0_0_0_1.5px_var(--accent)]" : ""}`}
             >
               <div className="mb-1 flex items-baseline justify-between px-0.5">
                 <span className={`text-xs font-semibold ${isToday ? "text-accent-ink" : "text-muted"}`}>{WEEKDAYS[i]}</span>

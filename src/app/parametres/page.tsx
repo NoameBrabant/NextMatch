@@ -46,7 +46,7 @@ export default function SettingsPage() {
         <p className="mt-0.5 text-sm text-muted">Alertes avant les matchs, apparence et mode de l&apos;application.</p>
       </header>
 
-      <section className="flex flex-col gap-5 rounded-2xl bg-surface-2 p-5 ring-1 ring-line">
+      <section className="flex flex-col gap-5 tile p-6">
         <div className="flex items-center justify-between gap-4">
           <div>
             <h2 className="font-semibold">Notifications avant les matchs</h2>
@@ -110,7 +110,7 @@ export default function SettingsPage() {
         </div>
       </section>
 
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-surface-2 p-5 ring-1 ring-line">
+      <section className="flex flex-wrap items-center justify-between gap-4 tile p-6">
         <div>
           <h2 className="font-semibold">Apparence</h2>
           <p className="text-sm text-muted">Mode jour ou mode nuit. Par défaut, l&apos;app suit le thème de ton système.</p>
@@ -121,7 +121,7 @@ export default function SettingsPage() {
       </section>
 
       {isDesktop ? (
-        <section className="flex items-center justify-between gap-4 rounded-2xl bg-surface-2 p-5 ring-1 ring-line">
+        <section className="flex items-center justify-between gap-4 tile p-6">
           <div>
             <h2 className="font-semibold">Mode de l&apos;application</h2>
             <p className="text-sm text-muted">

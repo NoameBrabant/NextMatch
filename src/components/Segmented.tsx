@@ -24,7 +24,7 @@ export function Segmented<T extends string | number>({
             aria-checked={on}
             onClick={() => onChange(o.value)}
             className={`flex items-center gap-1.5 rounded-full px-3 py-1 font-medium whitespace-nowrap transition-all active:scale-95 ${
-              on ? "bg-surface text-ink shadow-sm shadow-shadow" : "text-muted hover:text-ink"
+              on ? "bg-card text-ink shadow-sm shadow-shadow" : "text-muted hover:text-ink"
             }`}
           >
             {o.label}

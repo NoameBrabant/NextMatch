@@ -41,7 +41,7 @@ export function ThemeToggle({ variant = "row" }: { variant?: "row" | "tab" }) {
             aria-checked={on}
             onClick={() => setTheme(t)}
             className={`flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all active:scale-95 ${
-              on ? "bg-surface text-ink shadow-sm shadow-shadow" : "text-muted hover:text-ink"
+              on ? "bg-card text-ink shadow-sm shadow-shadow" : "text-muted hover:text-ink"
             }`}
           >
             <Icon size={14} />
