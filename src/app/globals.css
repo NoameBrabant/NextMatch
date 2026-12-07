@@ -39,6 +39,8 @@
   --lol-soft: color-mix(in srgb, var(--violet) 13%, transparent);
   --f1: var(--plum);
   --f1-soft: color-mix(in srgb, var(--plum) 10%, transparent);
+  --rl: color-mix(in srgb, var(--coral) 30%, var(--violet));
+  --rl-soft: color-mix(in srgb, var(--coral) 14%, transparent);
   --live: #a8392f;
   --on-live: #fff;
   --win: #3d6a4c;
@@ -72,6 +74,8 @@
   --lol-soft: color-mix(in srgb, var(--grey) 16%, transparent);
   --f1: color-mix(in srgb, var(--peach) 35%, #fff);
   --f1-soft: color-mix(in srgb, var(--peach) 14%, transparent);
+  --rl: color-mix(in srgb, var(--coral) 60%, #fff);
+  --rl-soft: color-mix(in srgb, var(--coral) 16%, transparent);
   --live: #f5a197;
   --on-live: var(--plum);
   --win: #a6cdb0;
@@ -102,6 +106,8 @@
   --color-lol-soft: var(--lol-soft);
   --color-f1: var(--f1);
   --color-f1-soft: var(--f1-soft);
+  --color-rl: var(--rl);
+  --color-rl-soft: var(--rl-soft);
   --color-live: var(--live);
   --color-on-live: var(--on-live);
   --color-win: var(--win);
@@ -242,6 +248,340 @@ html.theme-anim * {
   opacity: 0.9;
   z-index: 1;
 }
+/*
+ * Billets (matchs et séances) : affiche + talon détachable, séparés par une ligne
+ * perforée. Les encoches sont découpées par un masque ; le contour et l'ombre
+ * viennent d'un drop-shadow sur l'enveloppe, qui suit donc la découpe.
+ */
+.ticket-wrap {
+  --perf-line: color-mix(in srgb, var(--ink) 22%, transparent);
+  filter: drop-shadow(0 0 0.6px color-mix(in srgb, var(--ink) 30%, transparent)) drop-shadow(0 2px 3px color-mix(in srgb, var(--shadow) 50%, transparent));
+  transition:
+    transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 0.2s ease;
+}
+.ticket-wrap:hover {
+  transform: translateY(-2px) rotate(var(--tk-tilt, -0.25deg));
+  filter: drop-shadow(0 0 0.6px color-mix(in srgb, var(--ink) 40%, transparent)) drop-shadow(0 14px 14px var(--shadow));
+}
+.ticket-wrap:active {
+  transform: translateY(0) scale(0.995);
+}
+.ticket {
+  --stub: 5.75rem;
+  --notch: 10px;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  overflow: hidden;
+  border-radius: 14px;
+  /* Papier plus ou moins teinté d'un billet à l'autre */
+  background-color: color-mix(in srgb, var(--card), var(--peach) var(--tint, 0%));
+  mask:
+    radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, #0000 calc(var(--notch) - 0.5px), #000 var(--notch)),
+    radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, #0000 calc(var(--notch) - 0.5px), #000 var(--notch)),
+    radial-gradient(circle 6px at 0 50%, #0000 5.5px, #000 6px);
+  mask-composite: intersect;
+}
+@media (min-width: 640px) {
+  .ticket {
+    --stub: 7.25rem;
+  }
+}
+.ticket-wrap:hover .ticket {
+  background-color: color-mix(in srgb, var(--card-hover), var(--peach) var(--tint, 0%));
+}
+/* Bande aux couleurs des deux camps, en haut du billet */
+.ticket::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, var(--tc-a), var(--tc-b, var(--tc-a)));
+  z-index: 2;
+}
+.ticket-live {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--live) 65%, transparent);
+}
+/* Fond de sécurité façon billet imprimé : fines hachures et filigrane du sport */
+.ticket-main {
+  background-image:
+    repeating-linear-gradient(var(--hatch, 135deg), color-mix(in srgb, var(--ink) 3.5%, transparent) 0 1px, transparent 1px 7px);
+  background-size: 100% 100%;
+  isolation: isolate;
+}
+.ticket-watermark {
+  position: absolute;
+  right: -14px;
+  bottom: -26px;
+  z-index: -1;
+  color: var(--ink);
+  opacity: 0.05;
+  transform: translate(var(--wm-x, 0), var(--wm-y, 0)) rotate(var(--wm-rot, -12deg));
+  pointer-events: none;
+}
+.ticket-fields {
+  border-top: 1.5px dashed var(--line);
+}
+/* Talon : teinté aux couleurs des deux camps, perforé à gauche */
+.ticket-stub {
+  position: relative;
+  width: var(--stub);
+  flex-shrink: 0;
+  background-image:
+    linear-gradient(180deg, color-mix(in oklab, var(--tc-a) 16%, transparent), color-mix(in oklab, var(--tc-b) 16%, transparent));
+}
+.ticket-stub::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--notch) + 4px);
+  bottom: calc(var(--notch) + 4px);
+  left: -2px;
+  width: 4px;
+  background: radial-gradient(circle, var(--perf-line) 1.4px, transparent 1.9px) center top / 4px 8px repeat-y;
+}
+.ticket-used .ticket-stub > :not(.ticket-stamp) {
+  opacity: 0.72;
+}
+/* Tampon en travers du talon */
+.ticket-stamp {
+  position: absolute;
+  top: var(--stamp-y, 74%);
+  left: 50%;
+  translate: -50% -50%;
+  rotate: var(--stamp-rot, -18deg);
+  padding: 2px 7px;
+  border: 2px solid currentColor;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--card) 70%, transparent);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+/*
+ * Pass Grand Prix (F1) : coins plus francs, damier en haut, livrée de course
+ * (deux bandes obliques aux couleurs de l'écurie) et liseré vertical à gauche.
+ */
+.ticket-f1 {
+  border-radius: 6px;
+}
+.ticket-f1::before {
+  height: 7px;
+  background: repeating-conic-gradient(var(--ink) 0 25%, transparent 0 50%) 0 0 / 7px 7px;
+  opacity: 0.85;
+}
+.ticket-f1 .ticket-main {
+  padding-top: 1.1rem;
+  background-image:
+    linear-gradient(
+      108deg,
+      transparent 0 63%,
+      color-mix(in oklab, var(--tc-a) 13%, transparent) 63% 67%,
+      transparent 67% 68.5%,
+      color-mix(in oklab, var(--tc-b) 16%, transparent) 68.5% 71%,
+      transparent 71%
+    ),
+    repeating-linear-gradient(180deg, color-mix(in srgb, var(--ink) 3%, transparent) 0 1px, transparent 1px 9px);
+}
+.ticket-f1 .ticket-main::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 0;
+  width: 4px;
+  background: linear-gradient(180deg, var(--tc-a), var(--tc-b, var(--tc-a)));
+}
+.ticket-f1 .ticket-watermark {
+  opacity: 0.06;
+}
+.ticket-f1 .ticket-fields {
+  border-top: 2px solid var(--line);
+}
+.ticket-f1 .ticket-stub {
+  background-image:
+    repeating-linear-gradient(108deg, color-mix(in srgb, var(--ink) 4%, transparent) 0 6px, transparent 6px 12px),
+    linear-gradient(180deg, color-mix(in oklab, var(--tc-a) 18%, transparent), color-mix(in oklab, var(--tc-b) 14%, transparent));
+  padding-top: 1.1rem;
+}
+.ticket-f1 .ticket-day {
+  font-style: italic;
+}
+.ticket-f1 .ticket-time {
+  border-radius: 2px;
+  background: var(--ink);
+  color: var(--card);
+}
+.ticket-checker {
+  display: block;
+  background: repeating-conic-gradient(color-mix(in srgb, var(--ink) 75%, transparent) 0 25%, transparent 0 50%) 0 0 / 6px 6px;
+}
+.ticket-f1 .ticket-stamp {
+  border-style: double;
+  border-width: 3px;
+  border-radius: 3px;
+  font-style: italic;
+}
+
+/*
+ * Pass arène (LoL) : silhouette à pans coupés, encoches en V, trame de grille
+ * façon écran, filet du haut lumineux et ligne de détachement en tirets.
+ */
+.ticket-lol {
+  --chamfer: 12px;
+  --vn: 9px;
+  border-radius: 0;
+  mask: none;
+  clip-path: polygon(
+    0 var(--chamfer),
+    var(--chamfer) 0,
+    calc(100% - var(--stub) - var(--vn)) 0,
+    calc(100% - var(--stub)) var(--vn),
+    calc(100% - var(--stub) + var(--vn)) 0,
+    calc(100% - var(--chamfer)) 0,
+    100% var(--chamfer),
+    100% calc(100% - var(--chamfer)),
+    calc(100% - var(--chamfer)) 100%,
+    calc(100% - var(--stub) + var(--vn)) 100%,
+    calc(100% - var(--stub)) calc(100% - var(--vn)),
+    calc(100% - var(--stub) - var(--vn)) 100%,
+    var(--chamfer) 100%,
+    0 calc(100% - var(--chamfer))
+  );
+}
+.ticket-lol::before {
+  height: 3px;
+  background: linear-gradient(90deg, var(--tc-a), var(--coral), var(--tc-b, var(--tc-a)));
+  box-shadow: 0 0 14px 1px color-mix(in oklab, var(--tc-a) 55%, transparent);
+}
+.ticket-lol .ticket-main {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--ink) 4%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--ink) 4%, transparent) 1px, transparent 1px);
+  background-size: 16px 16px;
+  background-position: var(--wm-x, 0) 0;
+}
+.ticket-lol .ticket-watermark {
+  opacity: 0.07;
+}
+.ticket-lol .ticket-fields {
+  border-top: 1px solid color-mix(in oklab, var(--tc-a) 40%, var(--line));
+}
+.ticket-lol .ticket-stub {
+  background-image:
+    repeating-linear-gradient(180deg, color-mix(in srgb, var(--ink) 4%, transparent) 0 1px, transparent 1px 4px),
+    linear-gradient(160deg, color-mix(in oklab, var(--tc-a) 22%, transparent), color-mix(in srgb, var(--violet) 14%, transparent) 50%, color-mix(in oklab, var(--tc-b) 22%, transparent));
+}
+.ticket-lol .ticket-stub::before {
+  top: calc(var(--vn) + 4px);
+  bottom: calc(var(--vn) + 4px);
+  left: -1px;
+  width: 2px;
+  background: linear-gradient(180deg, var(--perf-line) 0 60%, transparent 60%) center top / 2px 7px repeat-y;
+}
+.ticket-lol .ticket-stub-head {
+  letter-spacing: 0.3em;
+}
+.ticket-lol .ticket-time {
+  border-radius: 0;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 30%, transparent);
+}
+.ticket-lol .ticket-stamp {
+  border-width: 1.5px;
+  border-radius: 0;
+  rotate: calc(var(--stamp-rot, -18deg) / 2);
+  letter-spacing: 0.24em;
+  box-shadow: 0 0 10px -2px currentColor;
+}
+.ticket-lol.ticket-live {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--live) 70%, transparent), inset 0 0 22px -6px var(--live);
+}
+
+/*
+ * Billet de tournoi (Rocket League) : arène aux coins très arrondis, filet du haut
+ * coupé net en deux demi-terrains (un camp par couleur), sol en nid d'abeille,
+ * marquage du terrain (ligne médiane + rond central), traînée de boost sur le
+ * talon et tampon en pastille inclinée.
+ */
+.ticket-rl {
+  --notch: 12px;
+  border-radius: 24px;
+}
+.ticket-rl::before {
+  height: 5px;
+  background: linear-gradient(90deg, var(--tc-a) 0 50%, var(--tc-b, var(--tc-a)) 50% 100%);
+}
+.ticket-rl .ticket-main {
+  /* Nid d'abeille : deux trames décalées de points, fondus vers chaque camp */
+  background-image:
+    linear-gradient(90deg, color-mix(in oklab, var(--tc-a) 9%, transparent), transparent 35% 65%, color-mix(in oklab, var(--tc-b) 9%, transparent)),
+    radial-gradient(circle, color-mix(in srgb, var(--ink) 9%, transparent) 1.1px, transparent 1.6px),
+    radial-gradient(circle, color-mix(in srgb, var(--ink) 9%, transparent) 1.1px, transparent 1.6px);
+  background-size:
+    100% 100%,
+    14px 24px,
+    14px 24px;
+  background-position:
+    0 0,
+    var(--wm-x, 0) 0,
+    calc(var(--wm-x, 0px) + 7px) 12px;
+}
+/* Marquage du terrain : ligne médiane et rond central, sous le contenu */
+.ticket-pitch {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0 33px, color-mix(in srgb, var(--ink) 10%, transparent) 33px 34.5px, transparent 35px),
+    linear-gradient(90deg, transparent calc(50% - 0.75px), color-mix(in srgb, var(--ink) 10%, transparent) calc(50% - 0.75px) calc(50% + 0.75px), transparent 0);
+}
+.ticket-rl .ticket-watermark {
+  opacity: 0.06;
+  rotate: 8deg;
+}
+.ticket-rl .ticket-fields {
+  border-top: 2px dotted color-mix(in oklab, var(--tc-b) 45%, var(--line));
+}
+.ticket-rl .ticket-stub {
+  background-image:
+    repeating-linear-gradient(-62deg, color-mix(in srgb, var(--ink) 5%, transparent) 0 2px, transparent 2px 9px),
+    linear-gradient(200deg, color-mix(in oklab, var(--tc-b) 24%, transparent), color-mix(in oklab, var(--tc-a) 20%, transparent));
+}
+.ticket-rl .ticket-stub::before {
+  left: -3px;
+  width: 6px;
+  background: radial-gradient(circle, var(--perf-line) 2px, transparent 2.5px) center top / 6px 11px repeat-y;
+}
+.ticket-rl .ticket-stub-head {
+  font-style: italic;
+  letter-spacing: 0.18em;
+}
+.ticket-rl .ticket-day {
+  font-style: italic;
+  transform: skewX(-6deg);
+}
+.ticket-rl .ticket-time {
+  border-radius: 999px;
+  padding-inline: 0.55rem;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--tc-a) 30%, transparent), color-mix(in oklab, var(--tc-b) 30%, transparent));
+}
+.ticket-rl .ticket-stamp {
+  border-radius: 999px;
+  padding-inline: 9px;
+  font-style: italic;
+  rotate: calc(var(--stamp-rot, -18deg) * 0.7);
+}
+.ticket-rl.ticket-live {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--live) 65%, transparent), inset 0 -18px 24px -18px var(--live);
+}
+
 /* En-tête d'une fiche d'équipe, à sa couleur */
 .band-team {
   background:

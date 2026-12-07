@@ -14,35 +14,56 @@
     </header>
 
     <main>
-      <h1>Bienvenue 👋</h1>
-      <p class="muted">Ta clé football-data.org sert à afficher les matchs de foot.</p>
-
-      <div id="key-saved" class="key-saved hidden">
-        <span>✓ Clé football-data.org enregistrée</span>
-        <a href="#" id="change-key">Changer</a>
+      <div class="intro">
+        <img src="assets/icon.svg" alt="" class="hero-logo" />
+        <h1>Quelle version lancer ?</h1>
+        <p class="muted">Tu pourras changer plus tard depuis l'icône de la zone de notification.</p>
       </div>
 
-      <div id="key-block" class="key-block">
-        <label for="key">Clé football-data.org</label>
-        <input id="key" type="password" placeholder="Colle ta clé ici" autocomplete="off" spellcheck="false" />
-        <a href="#" id="get-key">Obtenir une clé gratuite</a>
-      </div>
-
-      <p id="no-key" class="hint hidden">Sans clé, seuls LoL et la F1 s'affichent.</p>
-
-      <label class="skip">
-        <input id="skip" type="checkbox" />
-        <span>Lancer directement la prochaine fois</span>
-      </label>
-
-      <div class="choices">
+      <div class="choices" role="group" aria-label="Version de l'app">
         <button id="start" class="choice primary">
-          <strong>Lancer</strong>
+          <span class="choice-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+          </span>
+          <span class="choice-text">
+            <strong>Version complète</strong>
+            <span class="choice-sub">Vrais matchs, en direct depuis les API</span>
+          </span>
+          <span class="choice-arrow" aria-hidden="true">→</span>
+        </button>
+
+        <button id="demo" class="choice secondary">
+          <span class="choice-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3" /><path d="M7.5 15h9" /></svg>
+          </span>
+          <span class="choice-text">
+            <strong>Démo</strong>
+            <span class="choice-sub">Données fictives, sans clé ni connexion</span>
+          </span>
+          <span class="choice-arrow" aria-hidden="true">→</span>
         </button>
       </div>
 
-      <p id="error" class="error"></p>
+      <section class="key-section">
+        <div id="key-saved" class="key-saved hidden">
+          <span>✓ Clé football-data.org enregistrée</span>
+          <a href="#" id="change-key">Changer</a>
+        </div>
+
+        <div id="key-block" class="key-block">
+          <label for="key">Clé football-data.org <span class="optional">· version complète</span></label>
+          <input id="key" type="password" placeholder="Colle ta clé ici" autocomplete="off" spellcheck="false" />
+          <div class="key-foot">
+            <a href="#" id="get-key">Obtenir une clé gratuite</a>
+            <span id="no-key" class="hint hidden">Sans clé : LoL et F1 seulement</span>
+          </div>
+        </div>
+      </section>
+
+      <p id="error" class="error" role="alert"></p>
     </main>
+
+    <span id="version" class="version" aria-label="Version du projet"></span>
 
     <script src="launcher.js"></script>
   </body>

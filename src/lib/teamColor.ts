@@ -114,7 +114,8 @@ function save(key: string, hex: string) {
 async function dominantColor(src: string): Promise<string | null> {
   const img = new Image();
   img.decoding = "async";
-  img.src = `/api/logo?u=${encodeURIComponent(src)}`;
+  // Logo servi par l'app (public/) : même origine, pas besoin du relais
+  img.src = src.startsWith("/") ? src : `/api/logo?u=${encodeURIComponent(src)}`;
   await img.decode();
   const size = 40;
   const canvas = document.createElement("canvas");

@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "NextMatch",
     short_name: "Calendrier",
-    description: "Le calendrier des matchs de tes équipes de foot et de LoL esports",
+    description: "Le calendrier des matchs de tes équipes de foot, de LoL, de Rocket League et de F1",
     start_url: "/",
     display: "standalone",
     background_color: "#0b0a0d",

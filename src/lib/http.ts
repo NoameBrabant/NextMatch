@@ -20,6 +20,9 @@ export class HttpError extends Error {
 
 interface FetchJsonOptions {
   headers?: Record<string, string>;
+  /** Méthode HTTP (défaut GET) et corps de la requête */
+  method?: "GET" | "POST";
+  body?: string | URLSearchParams;
   /** Délai max d'une tentative, en ms (défaut 10 s) */
   timeoutMs?: number;
   /** Nombre de nouvels essais après la première tentative (défaut 2) */
@@ -47,12 +50,14 @@ function retriable(status: number): boolean {
 }
 
 export async function fetchJson<T>(url: string, opts: FetchJsonOptions): Promise<T> {
-  const { headers, timeoutMs = 10_000, retries = 2, maxWaitMs = 15_000, label, onHeaders } = opts;
+  const { headers, method = "GET", body: reqBody, timeoutMs = 10_000, retries = 2, maxWaitMs = 15_000, label, onHeaders } = opts;
 
   for (let attempt = 0; ; attempt++) {
     let res: Response;
     try {
       res = await fetch(url, {
+        method,
+        body: reqBody,
         headers: { Accept: "application/json", ...headers },
         cache: "no-store",
         signal: AbortSignal.timeout(timeoutMs),

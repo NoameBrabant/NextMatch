@@ -14,8 +14,8 @@ function updateHint() {
 
 window.launcher.getConfig().then((cfg) => {
   savedKey = cfg.footballKey || "";
-  $("skip").checked = !!cfg.skipLauncher;
   showKeyInput(!savedKey);
+  if (cfg.version) $("version").textContent = `v${cfg.version}`;
 });
 
 $("close").addEventListener("click", () => window.launcher.quit());
@@ -38,21 +38,27 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") window.launcher.quit();
 });
 
-async function start() {
+async function start(demo) {
   // La clé saisie remplace celle enregistrée ; sans clé, l'app affiche LoL et la F1
   const footballKey = $("key").value.trim() || savedKey;
-  const button = $("start");
+  const button = $(demo ? "demo" : "start");
   const label = button.querySelector("strong");
+  const arrow = button.querySelector(".choice-arrow");
   const original = label.textContent;
-  button.disabled = true;
+  $("start").disabled = $("demo").disabled = true;
+  button.classList.add("loading");
   label.textContent = "Démarrage…";
+  arrow.textContent = "⟳";
   $("error").textContent = "";
-  const res = await window.launcher.start({ footballKey, skipLauncher: $("skip").checked });
+  const res = await window.launcher.start({ footballKey, demo });
   if (!res.ok) {
     $("error").textContent = res.error;
-    button.disabled = false;
+    $("start").disabled = $("demo").disabled = false;
+    button.classList.remove("loading");
     label.textContent = original;
+    arrow.textContent = "→";
   }
 }
 
-$("start").addEventListener("click", start);
+$("start").addEventListener("click", () => start(false));
+$("demo").addEventListener("click", () => start(true));

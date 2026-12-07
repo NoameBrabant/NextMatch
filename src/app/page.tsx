@@ -81,7 +81,7 @@ export default function CalendarPage() {
       ) : scope === "mine" && followed.length === 0 ? (
         <EmptyState
           title="Choisis tes équipes"
-          text="Suis tes clubs de foot, tes équipes LoL, tes pilotes et écuries de F1 pour voir leurs prochains matchs ici et être prévenu avant le coup d'envoi."
+          text="Suis tes clubs de foot, tes équipes LoL et Rocket League, tes pilotes et écuries de F1 pour voir leurs prochains matchs ici et être prévenu avant le coup d'envoi."
           cta={{ href: "/equipes", label: "Choisir des équipes" }}
         />
       ) : view === "month" ? (
@@ -91,7 +91,7 @@ export default function CalendarPage() {
       ) : upcoming.length === 0 ? (
         <EmptyState
           title="Aucun match prévu"
-          text="Pas de match dans les prochaines semaines pour cette sélection. En LoL, l'intersaison dure de novembre à janvier."
+          text="Pas de match dans les prochaines semaines pour cette sélection. En LoL, l'intersaison dure de novembre à janvier ; en Rocket League, le calendrier n'est connu que quelques jours à l'avance."
         />
       ) : (
         <>

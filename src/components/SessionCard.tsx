@@ -1,12 +1,11 @@
 "use client";
 
 import type { F1Result, F1Session } from "@/lib/types";
-import { timeLabel, untilLabel } from "@/lib/format";
-import { SportBadge } from "./SportBadge";
+import { timeLabel } from "@/lib/format";
+import { Ticket, TicketField, seatOf } from "./Ticket";
 import { TeamLogo } from "./TeamLogo";
 import { useApp } from "./AppProvider";
 import { StarIcon } from "./Icons";
-import type { CSSProperties } from "react";
 import { readableTeamColor } from "@/lib/teamColor";
 
 function isFav(r: F1Result, isFollowed: (id: string) => boolean) {
@@ -34,38 +33,43 @@ export function ResultRow({ r, fav }: { r: F1Result; fav: boolean }) {
 }
 
 export function SessionCard({ session, now, full = false }: { session: F1Session; now?: number; full?: boolean }) {
-  const { isFollowed, f1 } = useApp();
+  const { isFollowed, isUncertain, f1 } = useApp();
   // Fondu à la couleur de l'écurie suivie qui participe, sinon aux couleurs de l'app
   const favTeam = [...f1.constructors, ...f1.drivers].find((t) => isFollowed(t.id) && session.participants.includes(t.id));
   const glow = favTeam?.color ? readableTeamColor(favTeam.color) : "var(--coral)";
-  const finished = session.status === "finished";
-  const live = session.status === "live";
+  // Données enregistrées dépassées : on ne montre ni résultat ni statut avant la mise à jour
+  const uncertain = isUncertain(session);
+  const finished = !uncertain && session.status === "finished";
+  const live = !uncertain && session.status === "live";
   const results = session.results ?? [];
   const podium = results.slice(0, 3);
   const favs = results.filter((r) => isFav(r, isFollowed) && (r.position ?? 99) > 3);
   const isMain = session.type === "race" || session.type === "sprint";
 
-  return (
-    <article
-      className={`tile tile-link tile-edge glow-duo px-5 pt-4 pb-4 ${live ? "outline-2 -outline-offset-2 outline-live/60" : ""}`}
-      style={{ "--tc-a": glow, "--tc-b": "var(--peach)" } as CSSProperties}
-    >
-      <div className="mb-3 flex items-center justify-between gap-2 text-xs text-muted">
-        <div className="flex min-w-0 items-center gap-2">
-          <SportBadge sport="f1" label={session.leagueName} />
-          <span className="truncate">Manche {session.round}</span>
-        </div>
-        {live ? (
-          <span className="flex shrink-0 items-center gap-1.5 font-bold text-live">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-live" /> EN DIRECT
-          </span>
-        ) : finished ? (
-          <span className="shrink-0 font-medium">Terminé</span>
-        ) : (
-          <span className="shrink-0 font-medium">{untilLabel(session.startTime, now)}</span>
-        )}
-      </div>
+  const seat = seatOf(session.id, "f1");
 
+  return (
+    <Ticket
+      id={session.id}
+      sport="f1"
+      leagueName={session.leagueName}
+      startTime={session.startTime}
+      status={session.status}
+      now={now}
+      uncertain={uncertain}
+      colorA={glow}
+      colorB="var(--peach)"
+      tags={<span className="truncate">Manche {session.round}</span>}
+      fields={
+        <>
+          <TicketField label="Circuit" value={session.circuit} className="hidden max-w-48 sm:block" />
+          <TicketField label="Pays" value={session.country} className="hidden sm:block" />
+          <TicketField label={isMain ? "Départ" : "Début"} value={timeLabel(session.startTime)} />
+          <TicketField label="Saison" value={session.season} className="hidden sm:block" />
+          <TicketField label={seat.label} value={seat.value} className="ml-auto text-right" />
+        </>
+      }
+    >
       <div className="flex items-center gap-4">
         <div className="min-w-0 flex-1">
           <div className={`font-display leading-tight tracking-tight ${isMain ? "text-xl font-bold" : "text-lg font-semibold"}`}>{session.name}</div>
@@ -79,19 +83,24 @@ export function SessionCard({ session, now, full = false }: { session: F1Session
               <li key={r.driver.id} className="flex items-center gap-1.5 text-sm font-semibold">
                 <span className="text-xs font-bold text-muted">P{r.position}</span>
                 <TeamLogo team={r.driver} size={30} />
-                <span className={`hidden sm:inline ${isFav(r, isFollowed) ? "text-accent-ink" : ""}`}>{r.driver.shortName}</span>
+                <span className={`hidden md:inline ${isFav(r, isFollowed) ? "text-accent-ink" : ""}`}>{r.driver.shortName}</span>
               </li>
             ))}
           </ol>
         ) : !finished ? (
-          <div className="w-24 shrink-0 text-center font-display text-2xl leading-none font-bold tracking-tight tabular-nums">
-            {timeLabel(session.startTime)}
+          <div className="flex w-20 shrink-0 flex-col items-center gap-1 text-center sm:w-24">
+            <span className="text-[10px] font-bold tracking-[0.2em] text-muted uppercase">{live ? "En piste" : "Feux"}</span>
+            {uncertain ? (
+              <span className="animate-pulse text-xs font-semibold text-muted">Mise à jour…</span>
+            ) : (
+              <span className="font-display text-2xl leading-none font-bold tracking-tight tabular-nums">{timeLabel(session.startTime)}</span>
+            )}
           </div>
         ) : null}
       </div>
 
       {finished && !full && favs.length > 0 && (
-        <p className="mt-3 border-t border-line pt-2.5 text-sm text-muted">
+        <p className="mt-3 text-sm text-muted">
           Tes favoris :{" "}
           {favs.map((r, i) => (
             <span key={r.driver.id} className="font-semibold text-ink">
@@ -108,7 +117,6 @@ export function SessionCard({ session, now, full = false }: { session: F1Session
           ))}
         </ol>
       )}
-    </article>
+    </Ticket>
   );
 }
-

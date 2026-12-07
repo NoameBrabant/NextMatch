@@ -108,6 +108,16 @@ export const GamepadIcon = (p: IconProps) => (
   </Svg>
 );
 
+/** Voiture à réacteur (Rocket League) */
+export const CarIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M5 16H4a1 1 0 0 1-1-1v-2.5l2.4-4.3A2 2 0 0 1 7.15 7h6.1a2 2 0 0 1 1.55.74L17.5 11H20a2 2 0 0 1 2 2v2a1 1 0 0 1-1 1h-1" />
+    <path d="M9 16h6M3 11H1M4 8.5H2" />
+    <circle cx="7" cy="16" r="2" />
+    <circle cx="17" cy="16" r="2" />
+  </Svg>
+);
+
 export const ChevronLeftIcon = (p: IconProps) => (
   <Svg {...p}>
     <path d="M15 18l-6-6 6-6" />

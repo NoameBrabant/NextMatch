@@ -4,7 +4,7 @@ import { connection } from "next/server";
  * Relais des logos d'équipes, pour que la page puisse lire leurs pixels
  * (couleur dominante) sans blocage CORS. Seuls les hôtes connus sont acceptés.
  */
-const ALLOWED_HOSTS = new Set(["crests.football-data.org", "static.lolesports.com", "am-a.akamaihd.net", "media.formula1.com"]);
+const ALLOWED_HOSTS = new Set(["crests.football-data.org", "static.lolesports.com", "am-a.akamaihd.net", "media.formula1.com", "liquipedia.net"]);
 const MAX_BYTES = 2 * 1024 * 1024;
 
 export async function GET(request: Request) {
@@ -20,7 +20,12 @@ export async function GET(request: Request) {
     return new Response("Hôte non autorisé", { status: 403 });
   }
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(8000), redirect: "error" });
+    const res = await fetch(url, {
+      signal: AbortSignal.timeout(8000),
+      redirect: "error",
+      // Liquipedia refuse les clients sans User-Agent explicite
+      headers: { "User-Agent": "NextMatch/0.1 (calendrier sportif personnel)" },
+    });
     const type = res.headers.get("content-type") ?? "";
     if (!res.ok || !type.startsWith("image/")) return new Response("Logo indisponible", { status: 502 });
     const body = await res.arrayBuffer();

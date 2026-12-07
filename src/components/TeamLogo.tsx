@@ -5,6 +5,18 @@ import { useTeamColor } from "@/lib/teamColor";
 
 export function TeamLogo({ team, size = 32 }: { team: Team; size?: number }) {
   const color = useTeamColor(team);
+  if (team.logo && team.logoDark) {
+    // Deux versions du logo (Rocket League) : une par thème, le CSS montre la bonne
+    const style = { width: size, height: size };
+    return (
+      <>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={team.logo} alt="" width={size} height={size} className="shrink-0 object-contain dark:hidden" style={style} loading="lazy" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={team.logoDark} alt="" width={size} height={size} className="hidden shrink-0 object-contain dark:block" style={style} loading="lazy" />
+      </>
+    );
+  }
   if (team.logo) {
     return (
       // eslint-disable-next-line @next/next/no-img-element

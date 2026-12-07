@@ -12,10 +12,11 @@ Pages : calendrier des prochains matchs, récap des derniers résultats, choix d
 
 Lancer `Installer NextMatch.bat` : il installe les dépendances, construit l'app et ouvre l'installeur (`dist\NextMatch-Setup-x.y.z.exe`). [Node.js](https://nodejs.org/fr/download) LTS est nécessaire pour la construction uniquement.
 
-- Au lancement, une fenêtre demande la clé football-data.org (modifiable ensuite dans Paramètres ou via l'icône de la zone de notification).
-- Fermer la fenêtre laisse l'app tourner dans la zone de notification pour les alertes.
+- Au lancement, une fenêtre demande quelle version ouvrir : **complète** (vraies données, clé football-data.org) ou **démo** (données fictives, sans clé ni connexion). On peut en changer via l'icône de la zone de notification.
+- Depuis le code source, double-cliquer `Lancer NextMatch.bat` : il construit l'app si le code a changé puis l'ouvre.
+- Fermer la fenêtre quitte complètement l'app (serveur compris) : rien ne reste en arrière-plan. Les alertes ne partent que tant que l'app est ouverte.
 - `dist\NextMatch-Portable-x.y.z.exe` : version sans installation.
-- Réglages et journaux : `%APPDATA%\calendrier-sport\` (`config.json`, `server.log`).
+- Réglages et journaux : `%APPDATA%\NextMatch\` (`config.json`, `server.log`).
 
 ## Développement
 
@@ -38,6 +39,7 @@ npm run dev                  # http://localhost:3000
 | --- | --- | --- |
 | Football | [football-data.org](https://www.football-data.org/) | Clé gratuite (`FOOTBALL_DATA_API_KEY`). Sans clé, le foot n'apparaît pas. Cache 10 min. |
 | LoL | API de lolesports.com | Non officielle, clé publique intégrée (`LOLESPORTS_API_KEY` pour la remplacer). Cache 5 min. |
+| Rocket League | [Liquipedia](https://liquipedia.net/rocketleague/) | Sans clé. 10 équipes suivies (5 EU, 5 NA, liste dans `src/lib/leagues.ts`). Une seule requête toutes les 15 min, copie sur disque en secours. Données sous licence CC-BY-SA. |
 | F1 | [Jolpica](https://github.com/jolpica/jolpica-f1) et [OpenF1](https://openf1.org/) | Sans clé. Réponses gardées sur disque en secours (`NEXTMATCH_CACHE_DIR`). |
 
 Tous les appels passent par la route serveur `/api/data`, qui cache les clés et limite les requêtes. Une source en panne n'empêche pas les autres de s'afficher.

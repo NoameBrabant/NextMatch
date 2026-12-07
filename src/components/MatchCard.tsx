@@ -1,86 +1,117 @@
 "use client";
 
-import type { CSSProperties } from "react";
 import type { Match, MatchSide } from "@/lib/types";
-import { timeLabel, untilLabel } from "@/lib/format";
+import { timeLabel } from "@/lib/format";
 import { useMatchColors } from "@/lib/teamColor";
 import { TeamLogo } from "./TeamLogo";
-import { SportBadge } from "./SportBadge";
 import { useApp } from "./AppProvider";
 import { StarIcon } from "./Icons";
+import { Ticket, TicketField, seatOf } from "./Ticket";
 
 function Side({
   side,
   align,
   followed,
   dim,
+  role,
+  finished,
 }: {
   side: MatchSide;
   align: "left" | "right";
   followed: boolean;
   dim: boolean;
+  role: string | null;
+  finished: boolean;
 }) {
   return (
-    <div className={`flex min-w-0 flex-1 items-center gap-3 ${align === "right" ? "flex-row-reverse text-right" : ""}`}>
+    <div
+      className={`flex min-w-0 flex-1 flex-col items-center gap-1.5 text-center sm:gap-3 ${align === "right" ? "sm:flex-row-reverse sm:text-right" : "sm:flex-row sm:text-left"}`}
+    >
       <TeamLogo team={side.team} size={44} />
-      <div className={`min-w-0 ${dim ? "text-muted" : ""}`}>
-        <div className={`flex items-center gap-1.5 ${align === "right" ? "flex-row-reverse" : ""}`}>
+      <div className={`max-w-full min-w-0 ${dim ? "text-muted" : ""}`}>
+        <div className={`flex items-center justify-center gap-1.5 ${align === "right" ? "sm:flex-row-reverse sm:justify-start" : "sm:justify-start"}`}>
           <span className={`truncate text-base leading-tight ${followed ? "font-bold" : "font-semibold"}`}>
             <span className="hidden sm:inline">{side.team.name}</span>
             <span className="sm:hidden">{side.team.shortName}</span>
           </span>
           {followed && <StarIcon size={12} className="shrink-0 fill-current text-accent-ink" aria-label="Suivie" />}
         </div>
+        {((finished && side.winner) || role) && (
+          <div className="mt-0.5 hidden text-[10px] font-semibold tracking-[0.14em] text-muted uppercase sm:block">
+            {finished && side.winner ? "Vainqueur" : role}
+          </div>
+        )}
       </div>
     </div>
   );
 }
 
 export function MatchCard({ match, now }: { match: Match; now?: number }) {
-  const { isFollowed } = useApp();
+  const { isFollowed, isUncertain } = useApp();
   const [home, away] = useMatchColors(match.home.team, match.away.team);
-  const finished = match.status === "finished";
-  const live = match.status === "live";
+  // Données enregistrées dépassées : on ne montre ni score ni statut avant la mise à jour
+  const uncertain = isUncertain(match);
+  const finished = !uncertain && match.status === "finished";
+  const live = !uncertain && match.status === "live";
+  const foot = match.sport === "foot";
+  const seat = seatOf(match.id, match.sport);
 
   return (
-    <article
-      className={`tile tile-link tile-edge glow-duo px-5 pt-4 pb-4 ${live ? "outline-2 -outline-offset-2 outline-live/60" : ""}`}
-      style={{ "--tc-a": home, "--tc-b": away } as CSSProperties}
-    >
-      <div className="mb-3 flex items-center justify-between gap-2 text-xs text-muted">
-        <div className="flex min-w-0 items-center gap-2">
-          <SportBadge sport={match.sport} label={match.leagueName} />
+    <Ticket
+      id={match.id}
+      sport={match.sport}
+      leagueName={match.leagueName}
+      startTime={match.startTime}
+      status={match.status}
+      now={now}
+      uncertain={uncertain}
+      colorA={home}
+      colorB={away}
+      tags={
+        <>
           {match.round && <span className="truncate">{match.round}</span>}
           {match.bestOf && <span className="shrink-0">· BO{match.bestOf}</span>}
-        </div>
-        {live ? (
-          <span className="flex shrink-0 items-center gap-1.5 font-bold text-live">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-live" /> EN DIRECT
-          </span>
-        ) : finished ? (
-          <span className="shrink-0 font-medium">Terminé</span>
-        ) : (
-          <span className="shrink-0 font-medium">{untilLabel(match.startTime, now)}</span>
-        )}
-      </div>
-
-      <div className="flex items-center gap-4">
+        </>
+      }
+      fields={
+        <>
+          <TicketField label="Compétition" value={match.leagueName} className="hidden sm:block" />
+          <TicketField label={foot ? "Coup d'envoi" : "Début"} value={timeLabel(match.startTime)} className="hidden sm:block" />
+          <TicketField
+            label={foot ? "Journée" : "Format"}
+            value={foot ? (match.round?.replace(/^Journée\s*/i, "") ?? "—") : match.bestOf ? `Best of ${match.bestOf}` : "—"}
+          />
+          <TicketField label={seat.label} value={seat.value} className="ml-auto text-right" />
+        </>
+      }
+    >
+      <div className="flex items-center gap-2 sm:gap-4">
         <Side
           side={match.home}
           align="left"
           followed={isFollowed(match.home.team.id)}
           dim={finished && match.away.winner}
+          role={foot ? "Domicile" : null}
+          finished={finished}
         />
-        <div className="w-24 shrink-0 text-center">
-          {finished || live ? (
-            <div className="font-display text-[28px] leading-none font-bold tracking-tight tabular-nums">
+        <div className="w-[4.5rem] shrink-0 text-center sm:w-24">
+          {uncertain ? (
+            <div className="flex flex-col items-center gap-1">
+              <span className="text-[10px] font-bold tracking-[0.3em] text-muted">VS</span>
+              <span className="animate-pulse text-xs font-semibold text-muted">Mise à jour…</span>
+            </div>
+          ) : finished || live ? (
+            <div className="font-display text-2xl leading-none sm:text-[28px] font-bold tracking-tight tabular-nums">
               <span className={finished && match.away.winner ? "text-muted" : ""}>{match.home.score ?? "-"}</span>
-              <span className="mx-1.5 text-muted">–</span>
+              <span className="mx-1 text-muted sm:mx-1.5">–</span>
               <span className={finished && match.home.winner ? "text-muted" : ""}>{match.away.score ?? "-"}</span>
             </div>
           ) : (
-            <div className="font-display text-2xl leading-none font-bold tracking-tight tabular-nums">
-              {timeLabel(match.startTime)}
+            <div className="flex flex-col items-center gap-1">
+              <span className="text-[10px] font-bold tracking-[0.3em] text-muted">VS</span>
+              <span className="font-display text-2xl leading-none font-bold tracking-tight tabular-nums">
+                {timeLabel(match.startTime)}
+              </span>
             </div>
           )}
         </div>
@@ -89,8 +120,10 @@ export function MatchCard({ match, now }: { match: Match; now?: number }) {
           align="right"
           followed={isFollowed(match.away.team.id)}
           dim={finished && match.home.winner}
+          role={foot ? "Extérieur" : null}
+          finished={finished}
         />
       </div>
-    </article>
+    </Ticket>
   );
 }

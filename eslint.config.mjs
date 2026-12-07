@@ -13,6 +13,8 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     "dist/**",
+    // Profil navigateur de l'ancien lanceur (fichiers générés par Chromium)
+    ".app-profile/**",
   ]),
   // Code Electron (Node.js, CommonJS)
   {

@@ -5,14 +5,23 @@ export function Skeleton({ className = "" }: { className?: string }) {
 
 export function MatchCardSkeleton() {
   return (
-    <div className="tile px-5 py-4">
-      <Skeleton className="mb-3 h-4 w-28" />
-      <div className="flex items-center gap-3">
-        <Skeleton className="h-9 w-9 rounded-full" />
-        <Skeleton className="h-4 flex-1" />
-        <Skeleton className="h-7 w-16" />
-        <Skeleton className="h-4 flex-1" />
-        <Skeleton className="h-9 w-9 rounded-full" />
+    <div className="ticket-wrap">
+      <div className="ticket">
+        <div className="flex-1 px-5 py-4">
+          <Skeleton className="mb-3 h-4 w-28" />
+          <div className="flex items-center gap-3">
+            <Skeleton className="h-9 w-9 rounded-full" />
+            <Skeleton className="h-4 flex-1" />
+            <Skeleton className="h-7 w-16" />
+            <Skeleton className="h-4 flex-1" />
+            <Skeleton className="h-9 w-9 rounded-full" />
+          </div>
+          <Skeleton className="mt-4 h-3 w-1/2" />
+        </div>
+        <div className="ticket-stub flex flex-col items-center justify-center gap-2 py-4">
+          <Skeleton className="h-8 w-10" />
+          <Skeleton className="h-5 w-14" />
+        </div>
       </div>
     </div>
   );

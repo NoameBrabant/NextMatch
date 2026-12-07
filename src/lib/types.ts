@@ -1,15 +1,15 @@
-export type Sport = "foot" | "lol" | "f1";
+export type Sport = "foot" | "lol" | "f1" | "rl";
 
 export type MatchStatus = "upcoming" | "live" | "finished";
 
 export interface Team {
-  /** Identifiant unique dans l'app, ex: "foot-57" ou "lol-G2" */
+  /** Identifiant unique dans l'app, ex: "foot-57", "lol-G2" ou "rl-Karmine_Corp" */
   id: string;
   sport: Sport;
   name: string;
   shortName: string;
   logo: string | null;
-  /** Code de la ligue, ex: "PL", "LEC", "F1" */
+  /** Code de la ligue, ex: "PL", "LEC", "F1", "RL-EU" */
   league: string;
   /** F1 uniquement : pilote ou écurie */
   kind?: "driver" | "constructor";
@@ -25,6 +25,8 @@ export interface Team {
   logoWhite?: string | null;
   /** F1 (écuries) : logo monochrome noir, pour fond clair */
   logoBlack?: string | null;
+  /** Logo pour le mode nuit, s'il diffère de `logo` (Rocket League, d'après Liquipedia) */
+  logoDark?: string | null;
 }
 
 export interface MatchSide {

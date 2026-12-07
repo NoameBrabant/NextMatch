@@ -35,7 +35,7 @@ async function showSystemNotification(m: CalendarEvent, body: string) {
  * et prévient l'utilisateur (notification système + bannière dans l'app).
  */
 export function Notifier() {
-  const { myMatches, mySessions, alerts } = useApp();
+  const { myMatches, mySessions, alerts, stale } = useApp();
   const [toasts, setToasts] = useState<{ id: string; text: string }[]>([]);
 
   useEffect(() => {
@@ -45,7 +45,8 @@ export function Notifier() {
   }, []);
 
   useEffect(() => {
-    if (!alerts.enabled) return;
+    // Pas d'alerte à partir des données enregistrées : on attend les données fraîches
+    if (!alerts.enabled || stale) return;
 
     const check = () => {
       const now = Date.now();
@@ -72,7 +73,7 @@ export function Notifier() {
     check();
     const id = setInterval(check, CHECK_MS);
     return () => clearInterval(id);
-  }, [myMatches, mySessions, alerts]);
+  }, [myMatches, mySessions, alerts, stale]);
 
   const dismiss = (id: string) => setToasts((all) => all.filter((x) => x.id !== id));
 

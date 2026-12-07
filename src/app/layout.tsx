@@ -10,7 +10,7 @@ import { THEME_SCRIPT } from "@/lib/theme-script";
 
 export const metadata: Metadata = {
   title: "NextMatch",
-  description: "Le calendrier des matchs de tes équipes de foot et de LoL esports",
+  description: "Le calendrier des matchs de tes équipes de foot, de LoL, de Rocket League et de F1",
   icons: { icon: "/icon.svg" },
 };
 

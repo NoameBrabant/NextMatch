@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:demo": "set NEXTMATCH_DEMO=1&& next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -32,7 +33,7 @@
   "author": "noame",
   "main": "electron/main.js",
   "build": {
-    "appId": "com.noame.calendriersport",
+    "appId": "com.noame.nextmatch",
     "productName": "NextMatch",
     "directories": {
       "output": "dist",
@@ -40,7 +41,8 @@
     },
     "files": [
       "electron/**/*",
-      "package.json"
+      "package.json",
+      "VERSION"
     ],
     "extraResources": [
       {

@@ -25,7 +25,7 @@ export function Sidebar() {
 
 /** Version sans hook de navigation, utilisée aussi comme fallback de <Suspense>. */
 export function SidebarShell({ pathname }: { pathname: string | null }) {
-  const { followedTeams, alerts } = useApp();
+  const { followedTeams } = useApp();
 
   return (
     <>
@@ -56,9 +56,6 @@ export function SidebarShell({ pathname }: { pathname: string | null }) {
                 />
                 <Icon size={18} className={active ? "text-accent-ink" : ""} />
                 <span>{label}</span>
-                {href === "/parametres" && alerts.enabled && (
-                  <span className="ml-auto h-2 w-2 rounded-full bg-accent" title="Alertes actives" />
-                )}
               </Link>
             );
           })}
@@ -110,7 +107,7 @@ export function SidebarShell({ pathname }: { pathname: string | null }) {
                     <div className="min-w-0">
                       <div className="truncate text-sm font-semibold">{t.name}</div>
                       <div className="text-xs text-muted">
-                        {t.sport === "f1" ? (t.kind === "constructor" ? "F1 · Écurie" : "F1 · Pilote") : `${SPORT_LABEL[t.sport]} · ${t.league}`}
+                        {t.sport === "f1" ? (t.kind === "constructor" ? "F1 · Écurie" : "F1 · Pilote") : `${SPORT_LABEL[t.sport]} · ${t.league.replace(/^RL-/, "")}`}
                       </div>
                     </div>
                   </Link>

@@ -137,8 +137,8 @@ export default function SettingsPage() {
 
       <p className="text-xs text-muted">
         {isDesktop
-          ? "Quand tu fermes la fenêtre, l'app reste active dans la zone de notification (près de l'horloge) pour t'envoyer les alertes. Clic droit sur son icône pour la quitter."
-          : "Dans le navigateur, les alertes partent seulement quand l'app est ouverte. Utilise l'app de bureau pour être prévenu même fenêtre fermée."}
+          ? "Les alertes partent tant que l'app est ouverte (même réduite). Fermer la fenêtre quitte complètement l'app."
+          : "Dans le navigateur, les alertes partent seulement quand l'app est ouverte."}
       </p>
     </div>
   );
