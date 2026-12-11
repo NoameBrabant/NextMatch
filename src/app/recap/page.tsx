@@ -1,24 +1,23 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useMemo } from "react";
 import { useApp } from "@/components/AppProvider";
 import { EventCard } from "@/components/EventCard";
 import { F1Standings } from "@/components/F1Standings";
+import { FootStandings } from "@/components/FootStandings";
+import { LolWorlds } from "@/components/LolWorlds";
+import { TournamentTrees } from "@/components/TournamentTrees";
 import type { CalendarEvent } from "@/lib/events";
-import { Filters, type SportFilter } from "@/components/Filters";
+import { useSportFilter } from "@/components/useSportFilter";
 import { EmptyState } from "@/components/EmptyState";
 import { FormTile } from "@/components/TeamTile";
 import { groupByDay } from "@/lib/format";
 import { useNow } from "@/components/useNow";
 import { MatchListSkeleton } from "@/components/Skeleton";
 import type { F1Session, Match, Team } from "@/lib/types";
-import { Segmented } from "@/components/Segmented";
 
-const PERIODS: { value: number; label: string }[] = [
-  { value: 7, label: "7 jours" },
-  { value: 30, label: "30 jours" },
-  { value: 365, label: "Saison" },
-];
+/** Le récap couvre la saison : les résultats des 365 derniers jours */
+const SEASON_DAYS = 365;
 
 type Result = "V" | "N" | "D";
 
@@ -44,9 +43,17 @@ const RESULT_STYLE: Record<Result, string> = {
 };
 
 export default function RecapPage() {
+  // useSearchParams impose une limite Suspense au prérendu
+  return (
+    <Suspense>
+      <Recap />
+    </Suspense>
+  );
+}
+
+function Recap() {
   const { loading, myMatches, mySessions, followedTeams, f1 } = useApp();
-  const [sport, setSport] = useState<SportFilter>("all");
-  const [period, setPeriod] = useState(30);
+  const sport = useSportFilter();
   const since = useNow();
 
   const past = useMemo(
@@ -68,7 +75,7 @@ export default function RecapPage() {
     [mySessions, sport],
   );
   const feed: CalendarEvent[] = [...past, ...pastSessions].sort((a, b) => b.startTime.localeCompare(a.startTime));
-  const inPeriodFeed = feed.filter((m) => since - new Date(m.startTime).getTime() <= period * 86_400_000);
+  const seasonFeed = feed.filter((m) => since - new Date(m.startTime).getTime() <= SEASON_DAYS * 86_400_000);
   const standing = (t: Team) =>
     [...f1.driverStandings, ...f1.constructorStandings].find((x) => x.team.id === t.id) ?? null;
 
@@ -98,14 +105,10 @@ export default function RecapPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
+      <header className="text-center">
         <div>
           <h1 className="font-display text-3xl font-bold tracking-tight">Récap</h1>
-          <p className="mt-0.5 text-sm text-muted">Les résultats de tes équipes</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Segmented options={PERIODS} value={period} onChange={setPeriod} label="Période" />
-          <Filters value={sport} onChange={setSport} />
+          <p className="mt-0.5 text-sm text-muted">Les résultats de la saison de tes équipes</p>
         </div>
       </header>
 
@@ -167,12 +170,18 @@ export default function RecapPage() {
             </section>
           )}
 
+          {sport !== "all" && sport !== "f1" && <TournamentTrees sport={sport} />}
+
+          {(sport === "all" || sport === "foot") && <FootStandings />}
+
+          {(sport === "all" || sport === "lol") && <LolWorlds />}
+
           {(sport === "all" || sport === "f1") && <F1Standings />}
 
-          {inPeriodFeed.length === 0 ? (
-            <EmptyState title="Aucun résultat" text="Pas de match terminé sur cette période pour ta sélection." />
+          {seasonFeed.length === 0 ? (
+            <EmptyState title="Aucun résultat" text="Pas de match terminé cette saison pour ta sélection." />
           ) : (
-            groupByDay(inPeriodFeed).map((d) => (
+            groupByDay(seasonFeed).map((d) => (
               <section key={d.key} className="flex flex-col gap-2">
                 <h2 className="sticky top-0 z-10 bg-surface/95 py-1.5 text-xs font-bold tracking-wider text-muted uppercase backdrop-blur">
                   {d.label}

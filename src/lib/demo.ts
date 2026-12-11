@@ -1,6 +1,6 @@
 import "server-only";
 import { driverPortrait, f1TeamLogo, footCrest, lolEmblem, rlBadge } from "./demoArt";
-import type { F1Data, F1Result, F1Session, F1SessionType, Match, MatchStatus, Team } from "./types";
+import type { F1Data, F1Result, F1Session, F1SessionType, Match, MatchStatus, StandingRow, Team } from "./types";
 
 // Mode démo : données fictives générées autour de la date du jour, sans aucun appel d'API.
 // Activé par NEXTMATCH_DEMO=1 (bouton « Démo » de la fenêtre de lancement).
@@ -257,4 +257,28 @@ export function demoData(): { matches: Match[]; f1: F1Data } {
     ...makeMatches(RL, "rl", today, now),
   ].sort((a, b) => a.startTime.localeCompare(b.startTime));
   return { matches, f1: makeF1(today, now) };
+}
+
+/** Classement fictif, calculé sur les matchs de foot terminés de la démo */
+export function demoStandings(league: string): StandingRow[] {
+  const rows = new Map<string, StandingRow>(
+    FOOT.filter((t) => t.league === league).map((team) => [team.id, { position: 0, team, played: 0, won: 0, drawn: 0, lost: 0, goalDiff: 0, points: 0 }]),
+  );
+  for (const m of demoData().matches) {
+    if (m.league !== league || m.status !== "finished") continue;
+    for (const [side, other] of [[m.home, m.away], [m.away, m.home]]) {
+      const row = rows.get(side.team.id);
+      if (!row) continue;
+      const diff = (side.score ?? 0) - (other.score ?? 0);
+      row.played++;
+      row.goalDiff += diff;
+      if (diff > 0) row.won++;
+      else if (diff < 0) row.lost++;
+      else row.drawn++;
+      row.points += diff > 0 ? 3 : diff === 0 ? 1 : 0;
+    }
+  }
+  return [...rows.values()]
+    .sort((a, b) => b.points - a.points || b.goalDiff - a.goalDiff)
+    .map((r, i, all) => ({ ...r, position: i + 1, zone: i === 0 ? "ucl" : i === 1 ? "uel" : i === all.length - 1 ? "relegation" : null }));
 }

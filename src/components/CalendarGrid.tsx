@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { isSession, SESSION_SHORT, type CalendarEvent } from "@/lib/events";
+import { byStart, isSession, SESSION_SHORT, type CalendarEvent } from "@/lib/events";
 import { dayKey, dayLabel, timeLabel } from "@/lib/format";
 import { EventCard } from "./EventCard";
 import { useApp } from "./AppProvider";
@@ -35,7 +35,7 @@ function capitalize(s: string) {
 function useByDay(matches: CalendarEvent[]) {
   return useMemo(() => {
     const map = new Map<string, CalendarEvent[]>();
-    for (const m of [...matches].sort((a, b) => a.startTime.localeCompare(b.startTime))) {
+    for (const m of [...matches].sort(byStart)) {
       const k = dayKey(m.startTime);
       if (!map.has(k)) map.set(k, []);
       map.get(k)!.push(m);
@@ -70,7 +70,7 @@ function GameChip({ match, mine }: { match: Extract<CalendarEvent, { home: unkno
       {live ? (
         <span className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-live" />
       ) : (
-        !done && <span className="shrink-0 font-medium tabular-nums">{timeLabel(match.startTime)}</span>
+        !done && <span className="shrink-0 font-medium tabular-nums">{match.timeTbd ? "?h" : timeLabel(match.startTime)}</span>
       )}
       <span className="truncate">
         {match.home.team.shortName}
@@ -90,7 +90,7 @@ function SessionChip({ session, mine }: { session: Extract<CalendarEvent, { spor
       className={`${CHIP} ${mine ? "font-bold shadow-[inset_0_0_0_1px_var(--accent)]" : ""}`}
       style={{
         backgroundColor: "var(--card)",
-        backgroundImage: "linear-gradient(90deg, color-mix(in oklab, var(--coral) 28%, transparent), color-mix(in oklab, var(--peach) 22%, transparent))",
+        backgroundImage: "linear-gradient(90deg, color-mix(in oklab, var(--projecteur) 28%, transparent), color-mix(in oklab, var(--projecteur) 22%, transparent))",
       }}
       title={`${session.grandPrix} · ${session.name}`}
     >

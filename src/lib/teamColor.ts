@@ -13,7 +13,7 @@ import type { Team } from "./types";
  */
 
 const CACHE_KEY = "nm:team-colors";
-const FALLBACKS = ["#db8a74", "#7d7690", "#c9967f", "#5f5a72"];
+const FALLBACKS = ["#f5cb84", "#c98a5b", "#4d8f72", "#6f82b8"];
 
 type Rgb = [number, number, number];
 

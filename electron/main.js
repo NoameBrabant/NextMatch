@@ -2,7 +2,7 @@
 // - une fenêtre de lancement qui demande la version (complète ou démo) et la clé football-data.org
 // - le serveur Next.js tourne en arrière-plan, invisible, tant que la fenêtre est ouverte
 // - fermer la fenêtre quitte complètement l'app (serveur compris)
-const { app, BrowserWindow, Tray, Menu, ipcMain, shell, nativeImage, Notification, nativeTheme } = require("electron");
+const { app, BrowserWindow, Tray, Menu, ipcMain, shell, nativeImage, Notification } = require("electron");
 const path = require("node:path");
 const fs = require("node:fs");
 const net = require("node:net");
@@ -28,10 +28,11 @@ try {
 
 // Couleurs de la fenêtre selon le thème (jour / nuit), accordées à la palette de l'app
 const THEME_COLORS = {
-  light: { background: "#c6c3c3", window: "#c6c3c3", symbol: "#2f243a" },
-  dark: { background: "#0b0a0d", window: "#0b0a0d", symbol: "#bebbbb" },
+  light: { background: "#dbdad5" },
+  dark: { background: "#080d19" },
 };
-const systemTheme = () => (nativeTheme.shouldUseDarkColors ? "dark" : "light");
+// Le bandeau du haut est marine dans les deux thèmes : les boutons Windows aussi
+const TITLEBAR = { color: "#15213b", symbolColor: "#f1efe7", height: 56 };
 
 // Dossier de données : %APPDATA%\NextMatch (clé, réglages, journaux, équipes suivies).
 // Au premier lancement, on recopie l'ancien dossier (calendrier-sport) pour ne rien perdre.
@@ -169,7 +170,7 @@ function showLauncher() {
     resizable: false,
     maximizable: false,
     frame: false,
-    backgroundColor: THEME_COLORS[systemTheme()].window,
+    backgroundColor: THEME_COLORS.dark.background,
     title: APP_NAME,
     icon: ICON,
     show: false,
@@ -194,16 +195,12 @@ function createMainWindow(url) {
     height: 820,
     minWidth: 900,
     minHeight: 600,
-    backgroundColor: THEME_COLORS[systemTheme()].background,
+    backgroundColor: THEME_COLORS.dark.background,
     title: APP_NAME,
     icon: ICON,
     show: false,
     titleBarStyle: "hidden",
-    titleBarOverlay: {
-      color: THEME_COLORS[systemTheme()].background,
-      symbolColor: THEME_COLORS[systemTheme()].symbol,
-      height: 36,
-    },
+    titleBarOverlay: TITLEBAR,
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       // Les alertes doivent continuer à tourner quand la fenêtre est cachée
@@ -311,11 +308,6 @@ ipcMain.on("app:theme", (e, theme) => {
   const colors = THEME_COLORS[theme === "dark" ? "dark" : "light"];
   if (!win || win.isDestroyed()) return;
   win.setBackgroundColor(colors.background);
-  try {
-    win.setTitleBarOverlay({ color: colors.background, symbolColor: colors.symbol, height: 36 });
-  } catch {
-    // Pas de barre de titre superposée sur cette plateforme
-  }
 });
 
 // --- Démarrage ----------------------------------------------------------------

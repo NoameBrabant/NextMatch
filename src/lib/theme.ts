@@ -38,29 +38,13 @@ export function useTheme(): [Theme | null, (t: Theme) => void] {
   return [theme, set];
 }
 
-/**
- * Suit le thème du système tant que l'utilisateur n'a rien choisi,
- * et prévient l'app de bureau pour accorder la barre de titre.
- */
+/** Prévient l'app de bureau du thème affiché, pour accorder la fenêtre. */
 export function ThemeWatcher() {
   useEffect(() => {
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const onSystem = () => {
-      let stored: string | null = null;
-      try {
-        stored = localStorage.getItem(THEME_KEY);
-      } catch {}
-      if (!stored) apply(media.matches ? "dark" : "light", true);
-    };
-    media.addEventListener("change", onSystem);
-
     const notify = () => getDesktop()?.setTheme?.(current());
     notify();
     const unsubscribe = subscribe(notify);
-    return () => {
-      media.removeEventListener("change", onSystem);
-      unsubscribe();
-    };
+    return unsubscribe;
   }, []);
   return null;
 }

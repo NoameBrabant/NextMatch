@@ -4,84 +4,85 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Palette imposée : toutes les teintes de l'interface dérivent de ces cinq couleurs
- * (mélanges et opacités). Seules les couleurs d'état (direct, victoire) s'y ajoutent,
- * rapprochées de la palette.
+ * Direction artistique « billetterie » : marine, papier, abricot pastel
+ * et vert pelouse. Toutes les teintes de l'interface en dérivent. Le mode nuit est le
+ * mode par défaut.
  */
 :root {
-  --grey: #bebbbb;
-  --violet: #444054;
-  --plum: #2f243a;
-  --peach: #fac9b8;
-  --coral: #db8a74;
+  --encre: #15213b;
+  --papier: #f1efe7;
+  --projecteur: #f5cb84;
+  --pelouse: #2e6b52;
+  --ardoise: #3a4a75;
+  --brume: #aab2c5;
 
   /* Mode jour */
-  --canvas: color-mix(in srgb, var(--grey) 88%, #fff);
-  --surface: color-mix(in srgb, var(--grey) 38%, #fff);
-  --surface-2: color-mix(in srgb, var(--grey) 50%, #fff);
-  --surface-3: color-mix(in srgb, var(--grey) 60%, #fff);
-  --hover: color-mix(in srgb, var(--grey) 66%, #fff);
+  --canvas: color-mix(in srgb, var(--papier) 90%, var(--encre));
+  --surface: var(--papier);
+  --surface-2: color-mix(in srgb, var(--papier) 95%, var(--encre));
+  --surface-3: color-mix(in srgb, var(--papier) 89%, var(--encre));
+  --hover: color-mix(in srgb, var(--papier) 85%, var(--encre));
   /* Tuiles : un cran plus claires que la page, filet fin */
-  --card: color-mix(in srgb, var(--peach) 5%, #fff);
+  --card: #fff;
   --card-hover: #fff;
   --tile-hi: transparent;
   --glow-k: 18%;
-  --ink: var(--plum);
-  --muted: color-mix(in srgb, var(--violet) 82%, var(--grey));
-  --line: color-mix(in srgb, var(--plum) 12%, transparent);
-  --accent: var(--coral);
-  --on-accent: var(--plum);
-  --accent-ink: color-mix(in srgb, var(--coral) 44%, var(--plum));
-  --accent-soft: color-mix(in srgb, var(--coral) 18%, transparent);
-  --foot: color-mix(in srgb, var(--coral) 44%, var(--plum));
-  --foot-soft: color-mix(in srgb, var(--coral) 22%, transparent);
-  --lol: var(--violet);
-  --lol-soft: color-mix(in srgb, var(--violet) 13%, transparent);
-  --f1: var(--plum);
-  --f1-soft: color-mix(in srgb, var(--plum) 10%, transparent);
-  --rl: color-mix(in srgb, var(--coral) 30%, var(--violet));
-  --rl-soft: color-mix(in srgb, var(--coral) 14%, transparent);
-  --live: #a8392f;
+  --ink: var(--encre);
+  --muted: color-mix(in srgb, var(--encre) 72%, var(--papier));
+  --line: color-mix(in srgb, var(--encre) 14%, transparent);
+  --accent: var(--projecteur);
+  --on-accent: #0b1120;
+  --accent-ink: #805600;
+  --accent-soft: color-mix(in srgb, var(--projecteur) 14%, transparent);
+  --foot: #805600;
+  --foot-soft: color-mix(in srgb, var(--projecteur) 22%, transparent);
+  --lol: var(--ardoise);
+  --lol-soft: color-mix(in srgb, var(--ardoise) 13%, transparent);
+  --f1: #9e4a45;
+  --f1-soft: color-mix(in srgb, var(--projecteur) 12%, transparent);
+  --rl: var(--pelouse);
+  --rl-soft: color-mix(in srgb, var(--pelouse) 14%, transparent);
+  --live: #9e4a45;
   --on-live: #fff;
-  --win: #3d6a4c;
+  --win: var(--pelouse);
   --on-win: #fff;
-  --shadow: color-mix(in srgb, var(--plum) 16%, transparent);
-  --scrollbar: color-mix(in srgb, var(--violet) 30%, transparent);
+  --shadow: color-mix(in srgb, var(--encre) 16%, transparent);
+  --scrollbar: color-mix(in srgb, var(--encre) 30%, transparent);
   color-scheme: light;
 }
 
-/* Mode nuit */
+/* Mode nuit (par défaut) */
 :root.dark {
-  --canvas: #0b0a0d;
-  --surface: #0f0d12;
-  --surface-2: #17131b;
-  --surface-3: #211b27;
-  --hover: #2a2232;
-  --card: #18141d;
-  --card-hover: #221c29;
+  --canvas: #080d19;
+  --surface: #0e1628;
+  --surface-2: #15213b;
+  --surface-3: #1f2d4d;
+  --hover: #27375c;
+  --card: #15213b;
+  --card-hover: #1c2b4a;
   --tile-hi: color-mix(in srgb, #fff 7%, transparent);
   --glow-k: 22%;
-  --ink: color-mix(in srgb, var(--grey) 22%, #fff);
-  --muted: var(--grey);
-  --line: color-mix(in srgb, var(--grey) 13%, transparent);
-  --accent: var(--coral);
-  --on-accent: var(--plum);
-  --accent-ink: var(--peach);
-  --accent-soft: color-mix(in srgb, var(--coral) 20%, transparent);
-  --foot: var(--peach);
-  --foot-soft: color-mix(in srgb, var(--coral) 22%, transparent);
-  --lol: color-mix(in srgb, var(--grey) 55%, #fff);
-  --lol-soft: color-mix(in srgb, var(--grey) 16%, transparent);
-  --f1: color-mix(in srgb, var(--peach) 35%, #fff);
-  --f1-soft: color-mix(in srgb, var(--peach) 14%, transparent);
-  --rl: color-mix(in srgb, var(--coral) 60%, #fff);
-  --rl-soft: color-mix(in srgb, var(--coral) 16%, transparent);
-  --live: #f5a197;
-  --on-live: var(--plum);
-  --win: #a6cdb0;
-  --on-win: var(--plum);
+  --ink: var(--papier);
+  --muted: var(--brume);
+  --line: color-mix(in srgb, var(--papier) 13%, transparent);
+  --accent: var(--projecteur);
+  --on-accent: #0b1120;
+  --accent-ink: var(--projecteur);
+  --accent-soft: color-mix(in srgb, var(--projecteur) 20%, transparent);
+  --foot: var(--projecteur);
+  --foot-soft: color-mix(in srgb, var(--projecteur) 18%, transparent);
+  --lol: #b9c6ee;
+  --lol-soft: color-mix(in srgb, #b9c6ee 16%, transparent);
+  --f1: #f0aca6;
+  --f1-soft: color-mix(in srgb, var(--projecteur) 20%, transparent);
+  --rl: #7fc7a6;
+  --rl-soft: color-mix(in srgb, #7fc7a6 16%, transparent);
+  --live: #f0aca6;
+  --on-live: #0b1120;
+  --win: #7fc7a6;
+  --on-win: #0b1120;
   --shadow: color-mix(in srgb, #000 60%, transparent);
-  --scrollbar: color-mix(in srgb, var(--grey) 25%, transparent);
+  --scrollbar: color-mix(in srgb, var(--brume) 25%, transparent);
   color-scheme: dark;
 }
 
@@ -118,8 +119,16 @@
 @theme {
   --animate-fade-in: fade-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-toast-in: toast-in 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
-  --font-sans: "Segoe UI Variable Text", "Segoe UI", ui-sans-serif, system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: "Segoe UI Variable Display", "Segoe UI", ui-sans-serif, system-ui, -apple-system, Roboto, sans-serif;
+}
+
+/* Polices chargées dans layout.tsx : Inter pour le texte, Archivo élargie pour les titres */
+@theme inline {
+  --font-sans: var(--font-inter), "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-archivo), "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+}
+
+.font-display {
+  font-stretch: 120%;
 }
 
 html,
@@ -139,55 +148,55 @@ html.theme-anim * {
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--coral) 45%, transparent);
+  background: color-mix(in srgb, var(--projecteur) 45%, transparent);
   color: var(--ink);
 }
 
 /* Fond du prochain match, selon le sport */
 .hero-foot {
   background:
-    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--coral) 34%, transparent), transparent 60%),
-    radial-gradient(90% 120% at 100% 100%, color-mix(in srgb, var(--peach) 22%, transparent), transparent 55%),
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--projecteur) 34%, transparent), transparent 60%),
+    radial-gradient(90% 120% at 100% 100%, color-mix(in srgb, var(--projecteur) 22%, transparent), transparent 55%),
     var(--surface-2);
 }
 .hero-lol {
   background:
-    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--violet) 30%, transparent), transparent 60%),
-    radial-gradient(90% 120% at 100% 100%, color-mix(in srgb, var(--coral) 14%, transparent), transparent 55%),
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--ardoise) 30%, transparent), transparent 60%),
+    radial-gradient(90% 120% at 100% 100%, color-mix(in srgb, var(--projecteur) 14%, transparent), transparent 55%),
     var(--surface-2);
 }
 .dark .hero-lol {
   background:
-    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--grey) 18%, transparent), transparent 60%),
-    radial-gradient(90% 120% at 100% 100%, color-mix(in srgb, var(--coral) 14%, transparent), transparent 55%),
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--brume) 18%, transparent), transparent 60%),
+    radial-gradient(90% 120% at 100% 100%, color-mix(in srgb, var(--projecteur) 14%, transparent), transparent 55%),
     var(--surface-2);
 }
 .hero-f1 {
   background:
-    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--plum) 16%, transparent), transparent 60%),
-    radial-gradient(90% 120% at 100% 100%, color-mix(in srgb, var(--coral) 20%, transparent), transparent 55%),
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--encre) 16%, transparent), transparent 60%),
+    radial-gradient(90% 120% at 100% 100%, color-mix(in srgb, var(--projecteur) 20%, transparent), transparent 55%),
     var(--surface-2);
 }
 .dark .hero-f1 {
   background:
-    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--peach) 14%, transparent), transparent 60%),
-    radial-gradient(90% 120% at 100% 100%, color-mix(in srgb, var(--coral) 18%, transparent), transparent 55%),
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--projecteur) 14%, transparent), transparent 60%),
+    radial-gradient(90% 120% at 100% 100%, color-mix(in srgb, var(--projecteur) 18%, transparent), transparent 55%),
     var(--surface-2);
 }
 .band-f1 {
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--plum) 14%, transparent), transparent);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--encre) 14%, transparent), transparent);
 }
 .dark .band-f1 {
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--peach) 12%, transparent), transparent);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--projecteur) 12%, transparent), transparent);
 }
 .band-foot {
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--coral) 28%, transparent), transparent);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--projecteur) 28%, transparent), transparent);
 }
 .band-lol {
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--violet) 22%, transparent), transparent);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--ardoise) 22%, transparent), transparent);
 }
 .dark .band-lol {
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--grey) 16%, transparent), transparent);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--brume) 16%, transparent), transparent);
 }
 
 /*
@@ -276,7 +285,7 @@ html.theme-anim * {
   overflow: hidden;
   border-radius: 14px;
   /* Papier plus ou moins teinté d'un billet à l'autre */
-  background-color: color-mix(in srgb, var(--card), var(--peach) var(--tint, 0%));
+  background-color: color-mix(in srgb, var(--card), var(--projecteur) var(--tint, 0%));
   mask:
     radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, #0000 calc(var(--notch) - 0.5px), #000 var(--notch)),
     radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, #0000 calc(var(--notch) - 0.5px), #000 var(--notch)),
@@ -289,7 +298,7 @@ html.theme-anim * {
   }
 }
 .ticket-wrap:hover .ticket {
-  background-color: color-mix(in srgb, var(--card-hover), var(--peach) var(--tint, 0%));
+  background-color: color-mix(in srgb, var(--card-hover), var(--projecteur) var(--tint, 0%));
 }
 /* Bande aux couleurs des deux camps, en haut du billet */
 .ticket::before {
@@ -456,7 +465,7 @@ html.theme-anim * {
 }
 .ticket-lol::before {
   height: 3px;
-  background: linear-gradient(90deg, var(--tc-a), var(--coral), var(--tc-b, var(--tc-a)));
+  background: linear-gradient(90deg, var(--tc-a), var(--projecteur), var(--tc-b, var(--tc-a)));
   box-shadow: 0 0 14px 1px color-mix(in oklab, var(--tc-a) 55%, transparent);
 }
 .ticket-lol .ticket-main {
@@ -475,7 +484,7 @@ html.theme-anim * {
 .ticket-lol .ticket-stub {
   background-image:
     repeating-linear-gradient(180deg, color-mix(in srgb, var(--ink) 4%, transparent) 0 1px, transparent 1px 4px),
-    linear-gradient(160deg, color-mix(in oklab, var(--tc-a) 22%, transparent), color-mix(in srgb, var(--violet) 14%, transparent) 50%, color-mix(in oklab, var(--tc-b) 22%, transparent));
+    linear-gradient(160deg, color-mix(in oklab, var(--tc-a) 22%, transparent), color-mix(in srgb, var(--ardoise) 14%, transparent) 50%, color-mix(in oklab, var(--tc-b) 22%, transparent));
 }
 .ticket-lol .ticket-stub::before {
   top: calc(var(--vn) + 4px);
@@ -582,37 +591,49 @@ html.theme-anim * {
   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--live) 65%, transparent), inset 0 -18px 24px -18px var(--live);
 }
 
-/* En-tête d'une fiche d'équipe, à sa couleur */
+/*
+ * En-tête d'une fiche d'équipe, à sa couleur. Le fondu est peint par un calque qui
+ * prend toute la largeur de la zone de contenu (100cqw), pas seulement celle de la
+ * colonne, et s'estompe en douceur sur les côtés et vers le bas.
+ */
 .band-team {
+  position: relative;
+  isolation: isolate;
+}
+.band-team::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 100cqw;
+  translate: -50% 0;
+  z-index: -1;
+  pointer-events: none;
   background:
-    radial-gradient(70% 140% at 12% 0%, color-mix(in oklab, var(--tc-a) calc(var(--glow-k) + 12%), transparent), transparent 70%),
+    radial-gradient(45% 100% at 30% 0%, color-mix(in oklab, var(--tc-a) calc(var(--glow-k) + 12%), transparent), transparent),
     linear-gradient(to bottom, color-mix(in oklab, var(--tc-a) calc(var(--glow-k) - 6%), transparent), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
 }
 
-/* Barre de titre de l'app de bureau (zone pour déplacer la fenêtre) */
-.titlebar {
-  display: none;
-  height: 36px;
+/*
+ * Bandeau du haut. Dans l'app de bureau il sert aussi de barre de titre : on peut
+ * déplacer la fenêtre avec, et il laisse la place aux boutons Windows à droite.
+ */
+.banner {
+  display: flex;
+  height: 56px;
   flex-shrink: 0;
   align-items: center;
-  gap: 8px;
-  padding-left: 22px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted);
-  -webkit-app-region: drag;
+  justify-content: center;
+  gap: 12px;
+  padding-inline: 20px;
+  background: var(--encre);
+  color: var(--papier);
   user-select: none;
 }
-html.desktop .titlebar {
-  display: flex;
-}
-/* Sous la barre de titre, l'espace du haut est déjà donné par celle-ci */
-@media (min-width: 768px) {
-  html.desktop main,
-  html.desktop aside {
-    margin-top: 0;
-    padding-top: 0;
-  }
+html.desktop .banner {
+  -webkit-app-region: drag;
 }
 html.desktop a,
 html.desktop button,

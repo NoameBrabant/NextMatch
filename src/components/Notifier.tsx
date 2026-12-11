@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useApp } from "./AppProvider";
 import { readStoredOnce, writeStored } from "@/lib/storage";
-import { eventTitle as title, isSession, type CalendarEvent } from "@/lib/events";
+import { eventTitle as title, isSession, isTimeTbd, type CalendarEvent } from "@/lib/events";
 import { timeLabel } from "@/lib/format";
 import { getDesktop } from "@/lib/desktop";
 import { BellIcon, CloseIcon } from "./Icons";
@@ -52,7 +52,7 @@ export function Notifier() {
       const now = Date.now();
       const notified = new Set(readStoredOnce<string[]>(NOTIFIED_KEY, []));
       const due = [...myMatches, ...mySessions].filter((m) => {
-        if (m.status !== "upcoming" || notified.has(m.id)) return false;
+        if (m.status !== "upcoming" || isTimeTbd(m) || notified.has(m.id)) return false;
         const start = new Date(m.startTime).getTime();
         return start - alerts.leadMinutes * 60_000 <= now && start > now - 5 * 60_000;
       });

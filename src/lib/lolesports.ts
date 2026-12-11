@@ -1,9 +1,9 @@
 import "server-only";
 import { cached } from "./cache";
 import { fetchJson } from "./http";
-import { LOL_LEAGUES } from "./leagues";
+import { LOL_INTERNATIONAL, LOL_LEAGUES, LOL_OTHER } from "./leagues";
 import { lolColors } from "./teamColors";
-import type { Match, MatchStatus, SourceResult, Team } from "./types";
+import type { League, Match, MatchStatus, SourceResult, Team } from "./types";
 
 /**
  * Source LoL : l'API utilisée par le site lolesports.com (non officielle).
@@ -14,14 +14,25 @@ import type { Match, MatchStatus, SourceResult, Team } from "./types";
  * Une page de getSchedule contient ~80 matchs, triés par date ; la page
  * "courante" est centrée sur aujourd'hui, et pages.older / pages.newer
  * permettent de remonter ou d'avancer dans le temps.
+ *
+ * Les compétitions internationales (First Stand, MSI, EWC, Worlds) sont
+ * demandées à part : mêlées aux championnats, il faudrait bien plus de pages
+ * pour remonter une saison entière. Une nouvelle édition apparaît d'elle-même
+ * dès que Riot publie son calendrier.
  */
 const BASE_URL = "https://esports-api.lolesports.com/persisted/gw";
 const PUBLIC_KEY = "0TvQnueqKa5mxJntVWt0w4LpLfEkrV1Ta8rQBb9Z";
 const TTL = 5 * 60 * 1000;
 /** Pages plus anciennes à charger (≈ 80 matchs chacune, soit plusieurs mois d'historique) */
 const OLDER_PAGES = 3;
+/** Idem pour l'international : 2 pages couvrent plus d'un an */
+const INTERNATIONAL_OLDER_PAGES = 2;
+/** Au-delà d'un an, les matchs internationaux sont écartés (équipes disparues depuis) */
+const INTERNATIONAL_MAX_AGE = 365 * 86_400_000;
 /** Pages plus récentes à charger (calendrier à venir) */
 const NEWER_PAGES = 2;
+
+type LolLeague = League & { slug: string; id: string };
 
 interface LolTeam {
   name: string;
@@ -48,10 +59,10 @@ interface Schedule {
   events: LolEvent[];
 }
 
-async function fetchSchedule(pageToken?: string): Promise<Schedule> {
+async function fetchSchedule(leagues: LolLeague[], pageToken?: string): Promise<Schedule> {
   const params = new URLSearchParams({
     hl: "fr-FR",
-    leagueId: LOL_LEAGUES.map((l) => l.id).join(","),
+    leagueId: leagues.map((l) => l.id).join(","),
   });
   if (pageToken) params.set("pageToken", pageToken);
   const json = await fetchJson<{ data?: { schedule?: Schedule } }>(`${BASE_URL}/getSchedule?${params}`, {
@@ -91,11 +102,13 @@ function toTeam(t: LolTeam, league: string): Team | null {
 
 export function toMatch(e: LolEvent): Match | null {
   if (e.type !== "match" || !e.match || e.match.teams.length !== 2) return null;
-  const league = LOL_LEAGUES.find((l) => l.slug === e.league.slug);
+  const league = [...LOL_LEAGUES, ...LOL_INTERNATIONAL].find((l) => l.slug === e.league.slug);
   if (!league) return null;
   const [a, b] = e.match.teams;
-  const home = toTeam(a, league.code);
-  const away = toTeam(b, league.code);
+  // À l'international, le championnat de l'équipe est retrouvé ensuite (withHomeLeagues)
+  const teamLeague = league.cup ? LOL_OTHER.code : league.code;
+  const home = toTeam(a, teamLeague);
+  const away = toTeam(b, teamLeague);
   if (!home || !away) return null;
   const status = toStatus(e.state);
   return {
@@ -121,11 +134,11 @@ export function toMatch(e: LolEvent): Match | null {
 }
 
 /** Suit les pages dans une direction ; s'arrête sans erreur si une page échoue. */
-async function followPages(token: string | null, max: number, dir: "older" | "newer"): Promise<LolEvent[]> {
+async function followPages(leagues: LolLeague[], token: string | null, max: number, dir: "older" | "newer"): Promise<LolEvent[]> {
   const events: LolEvent[] = [];
   for (let i = 0; i < max && token; i++) {
     try {
-      const page = await fetchSchedule(token);
+      const page = await fetchSchedule(leagues, token);
       events.push(...page.events);
       token = page.pages[dir];
     } catch (err) {
@@ -137,11 +150,11 @@ async function followPages(token: string | null, max: number, dir: "older" | "ne
 }
 
 /** Récupère la page courante + quelques pages plus anciennes / plus récentes. */
-async function loadAll(): Promise<Match[]> {
-  const current = await fetchSchedule();
+async function loadMatches(leagues: LolLeague[], olderPages: number): Promise<Match[]> {
+  const current = await fetchSchedule(leagues);
   const [older, newer] = await Promise.all([
-    followPages(current.pages.older, OLDER_PAGES, "older"),
-    followPages(current.pages.newer, NEWER_PAGES, "newer"),
+    followPages(leagues, current.pages.older, olderPages, "older"),
+    followPages(leagues, current.pages.newer, NEWER_PAGES, "newer"),
   ]);
 
   const byId = new Map<string, Match>();
@@ -152,12 +165,36 @@ async function loadAll(): Promise<Match[]> {
   return [...byId.values()];
 }
 
+/** Dans les matchs internationaux, remet à chaque équipe le championnat où elle joue. */
+function withHomeLeagues(international: Match[], domestic: Match[]): Match[] {
+  const leagueOf = new Map<string, string>();
+  for (const m of domestic) for (const { team } of [m.home, m.away]) leagueOf.set(team.id, team.league);
+  const fix = (team: Team): Team => ({ ...team, league: leagueOf.get(team.id) ?? team.league });
+  return international.map((m) => ({
+    ...m,
+    home: { ...m.home, team: fix(m.home.team) },
+    away: { ...m.away, team: fix(m.away.team) },
+  }));
+}
+
 export async function getLolMatches(): Promise<SourceResult<Match[]>> {
-  try {
-    const data = await cached("lol:schedule", TTL, loadAll);
-    return { data, error: null };
-  } catch (err) {
-    console.error(err);
-    return { data: [], error: "Données LoL Esports indisponibles pour le moment" };
-  }
+  const [domestic, international] = await Promise.allSettled([
+    cached("lol:schedule", TTL, () => loadMatches(LOL_LEAGUES, OLDER_PAGES)),
+    cached("lol:international", TTL, () => loadMatches(LOL_INTERNATIONAL, INTERNATIONAL_OLDER_PAGES)),
+  ]);
+  for (const r of [domestic, international]) if (r.status === "rejected") console.error(r.reason);
+
+  const leagues = domestic.status === "fulfilled" ? domestic.value : [];
+  const since = Date.now() - INTERNATIONAL_MAX_AGE;
+  const cups = (international.status === "fulfilled" ? international.value : []).filter(
+    (m) => Date.parse(m.startTime) >= since,
+  );
+  const error =
+    domestic.status === "fulfilled"
+      ? international.status === "fulfilled"
+        ? null
+        : "Compétitions internationales LoL indisponibles pour le moment"
+      : "Données LoL Esports indisponibles pour le moment";
+
+  return { data: [...leagues, ...withHomeLeagues(cups, leagues)], error };
 }

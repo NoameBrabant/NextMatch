@@ -3,7 +3,7 @@
 import type { Match, MatchSide } from "@/lib/types";
 import { timeLabel } from "@/lib/format";
 import { useMatchColors } from "@/lib/teamColor";
-import { TeamLogo } from "./TeamLogo";
+import { SideLogo } from "./TeamLogo";
 import { useApp } from "./AppProvider";
 import { StarIcon } from "./Icons";
 import { Ticket, TicketField, seatOf } from "./Ticket";
@@ -27,7 +27,7 @@ function Side({
     <div
       className={`flex min-w-0 flex-1 flex-col items-center gap-1.5 text-center sm:gap-3 ${align === "right" ? "sm:flex-row-reverse sm:text-right" : "sm:flex-row sm:text-left"}`}
     >
-      <TeamLogo team={side.team} size={44} />
+      <SideLogo side={side} size={44} />
       <div className={`max-w-full min-w-0 ${dim ? "text-muted" : ""}`}>
         <div className={`flex items-center justify-center gap-1.5 ${align === "right" ? "sm:flex-row-reverse sm:justify-start" : "sm:justify-start"}`}>
           <span className={`truncate text-base leading-tight ${followed ? "font-bold" : "font-semibold"}`}>
@@ -36,9 +36,9 @@ function Side({
           </span>
           {followed && <StarIcon size={12} className="shrink-0 fill-current text-accent-ink" aria-label="Suivie" />}
         </div>
-        {((finished && side.winner) || role) && (
+        {((finished && side.winner) || role || side.team.placeholder) && (
           <div className="mt-0.5 hidden text-[10px] font-semibold tracking-[0.14em] text-muted uppercase sm:block">
-            {finished && side.winner ? "Vainqueur" : role}
+            {finished && side.winner ? "Vainqueur" : side.team.placeholder ? "Adversaire à venir" : role}
           </div>
         )}
       </div>
@@ -62,6 +62,7 @@ export function MatchCard({ match, now }: { match: Match; now?: number }) {
       sport={match.sport}
       leagueName={match.leagueName}
       startTime={match.startTime}
+      timeTbd={match.timeTbd}
       status={match.status}
       now={now}
       uncertain={uncertain}
@@ -76,7 +77,7 @@ export function MatchCard({ match, now }: { match: Match; now?: number }) {
       fields={
         <>
           <TicketField label="Compétition" value={match.leagueName} className="hidden sm:block" />
-          <TicketField label={foot ? "Coup d'envoi" : "Début"} value={timeLabel(match.startTime)} className="hidden sm:block" />
+          <TicketField label={foot ? "Coup d'envoi" : "Début"} value={match.timeTbd ? "À confirmer" : timeLabel(match.startTime)} className="hidden sm:block" />
           <TicketField
             label={foot ? "Journée" : "Format"}
             value={foot ? (match.round?.replace(/^Journée\s*/i, "") ?? "—") : match.bestOf ? `Best of ${match.bestOf}` : "—"}
@@ -109,9 +110,13 @@ export function MatchCard({ match, now }: { match: Match; now?: number }) {
           ) : (
             <div className="flex flex-col items-center gap-1">
               <span className="text-[10px] font-bold tracking-[0.3em] text-muted">VS</span>
-              <span className="font-display text-2xl leading-none font-bold tracking-tight tabular-nums">
-                {timeLabel(match.startTime)}
-              </span>
+              {match.timeTbd ? (
+                <span className="text-xs leading-tight font-semibold text-muted">Heure à confirmer</span>
+              ) : (
+                <span className="font-display text-2xl leading-none font-bold tracking-tight tabular-nums">
+                  {timeLabel(match.startTime)}
+                </span>
+              )}
             </div>
           )}
         </div>

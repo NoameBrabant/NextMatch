@@ -35,6 +35,14 @@ export function untilLabel(iso: string, now = Date.now()): string {
   return `dans ${d} jour${d > 1 ? "s" : ""}`;
 }
 
+/** Comme `untilLabel`, en jours seulement, pour un match dont l'heure n'est pas connue */
+export function untilDayLabel(iso: string, now = Date.now()): string {
+  const midnight = (t: number) => new Date(t).setHours(0, 0, 0, 0);
+  const d = Math.round((midnight(new Date(iso).getTime()) - midnight(now)) / 86_400_000);
+  if (d <= 0) return "aujourd'hui";
+  return d === 1 ? "demain" : `dans ${d} jours`;
+}
+
 export function groupByDay<T extends { startTime: string }>(items: T[]): { key: string; label: string; items: T[] }[] {
   const groups = new Map<string, { key: string; label: string; items: T[] }>();
   for (const it of items) {

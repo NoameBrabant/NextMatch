@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { useApp } from "@/components/AppProvider";
-import { Filters, type SportFilter } from "@/components/Filters";
+import { useSportFilter } from "@/components/useSportFilter";
 import { TeamTile } from "@/components/TeamTile";
 import { SPORT_LABEL, SportBadge } from "@/components/SportBadge";
 import type { League, Team } from "@/lib/types";
@@ -11,8 +11,17 @@ import { TeamGridSkeleton } from "@/components/Skeleton";
 import { SearchIcon } from "@/components/Icons";
 
 export default function TeamsPage() {
+  // useSearchParams impose une limite Suspense au prérendu
+  return (
+    <Suspense>
+      <Teams />
+    </Suspense>
+  );
+}
+
+function Teams() {
   const { loading, teams, f1, followed } = useApp();
-  const [sport, setSport] = useState<SportFilter>("all");
+  const sport = useSportFilter();
   const [query, setQuery] = useState("");
 
   const byLeague = useMemo(() => {
@@ -33,15 +42,15 @@ export default function TeamsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-4">
+      <header className="flex flex-col gap-4 text-center">
         <div>
           <h1 className="font-display text-3xl font-bold tracking-tight">Équipes</h1>
           <p className="mt-0.5 text-sm text-muted">
             {followed.length} équipe{followed.length > 1 ? "s" : ""} suivie{followed.length > 1 ? "s" : ""}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <label className="relative w-full max-w-xs">
+        <div className="flex justify-center">
+          <label className="relative w-full max-w-xs text-left">
             <SearchIcon size={16} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted" />
             <input
               type="search"
@@ -52,7 +61,6 @@ export default function TeamsPage() {
               className="w-full rounded-full bg-card py-2.5 pr-4 pl-10 text-sm text-ink ring-1 ring-line outline-none placeholder:text-muted focus:ring-2 focus:ring-accent"
             />
           </label>
-          <Filters value={sport} onChange={setSport} />
         </div>
       </header>
 

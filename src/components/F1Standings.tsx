@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { F1Standing } from "@/lib/types";
 import { useApp } from "./AppProvider";
+import { SidePanel } from "./SidePanel";
 import { TeamLogo } from "./TeamLogo";
 import { StarIcon, TrophyIcon } from "./Icons";
 
@@ -54,6 +55,59 @@ function Table({ title, rows }: { title: string; rows: F1Standing[] }) {
         </button>
       )}
     </div>
+  );
+}
+
+/** Calendrier : le championnat, à côté de la séance sélectionnée */
+export function F1Panel({ participants, onClose }: { participants: string[]; onClose: () => void }) {
+  const { f1, isFollowed } = useApp();
+  const [tab, setTab] = useState<"drivers" | "constructors">("drivers");
+  const rows = (tab === "drivers" ? f1.driverStandings : f1.constructorStandings).filter((r) => r.position);
+  const title = `Championnat F1 ${f1.season}`;
+  return (
+    <SidePanel title={title} label={title} onClose={onClose}>
+      <div className="flex justify-center gap-1.5">
+        {(
+          [
+            ["drivers", "Pilotes"],
+            ["constructors", "Constructeurs"],
+          ] as const
+        ).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setTab(key)}
+            aria-pressed={tab === key}
+            className={`rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-line transition-all active:scale-95 ${
+              tab === key ? "bg-accent text-on-accent" : "bg-surface-2 hover:bg-surface-3"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {rows.length === 0 ? (
+        <p className="px-2 py-4 text-center text-sm text-muted">Classement pas encore disponible.</p>
+      ) : (
+        <ol className="flex min-h-0 flex-col gap-0.5 overflow-y-auto">
+          {rows.map((r) => (
+            <li key={r.team.id}>
+              <Link
+                href={`/equipes/${encodeURIComponent(r.team.id)}`}
+                className={`flex items-center gap-2 rounded-lg px-1.5 py-1.5 text-sm transition-colors hover:bg-surface-3 ${
+                  isFollowed(r.team.id) && participants.includes(r.team.id) ? "bg-accent-soft font-semibold" : ""
+                }`}
+              >
+                <span className="w-5 shrink-0 text-right font-display font-bold text-muted tabular-nums">{r.position}</span>
+                <TeamLogo team={r.team} size={20} />
+                <span className="min-w-0 flex-1 truncate">{r.team.name}</span>
+                <span className="shrink-0 text-xs font-bold tabular-nums">{r.points} pts</span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+      )}
+    </SidePanel>
   );
 }
 

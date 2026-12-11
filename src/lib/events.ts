@@ -1,3 +1,4 @@
+import { dayKey } from "./format";
 import type { F1Data, F1Session, Match } from "./types";
 
 /** Un événement du calendrier : un match (foot, LoL) ou une séance de F1. */
@@ -32,6 +33,29 @@ export const SESSION_SHORT: Record<F1Session["type"], string> = {
   race: "Course",
 };
 
+/** Match dont on connaît le jour mais pas encore l'heure */
+export function isTimeTbd(e: CalendarEvent): boolean {
+  return !isSession(e) && !!e.timeTbd;
+}
+
+/**
+ * Événement pas marqué « terminé » mais forcément passé : l'API tarde à mettre
+ * son statut à jour, ou on affiche des données enregistrées. Il ne doit plus
+ * figurer parmi les matchs à venir.
+ */
+export function isOutdated(e: CalendarEvent, now: number): boolean {
+  if (e.status === "finished") return false;
+  // Sans horaire connu, on le garde jusqu'à la fin de son jour
+  if (isTimeTbd(e)) return dayKey(e.startTime) < dayKey(new Date(now).toISOString());
+  const maxHours = e.status === "live" ? 12 : 4;
+  return now - new Date(e.startTime).getTime() > maxHours * 3_600_000;
+}
+
+/** Ordre chronologique ; les matchs sans horaire passent après les autres du même jour. */
 export function byStart(a: CalendarEvent, b: CalendarEvent) {
-  return a.startTime.localeCompare(b.startTime);
+  return (
+    dayKey(a.startTime).localeCompare(dayKey(b.startTime)) ||
+    Number(isTimeTbd(a)) - Number(isTimeTbd(b)) ||
+    a.startTime.localeCompare(b.startTime)
+  );
 }

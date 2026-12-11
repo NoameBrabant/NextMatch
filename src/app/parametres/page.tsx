@@ -41,7 +41,7 @@ export default function SettingsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <header>
+      <header className="text-center">
         <h1 className="font-display text-3xl font-bold tracking-tight">Paramètres</h1>
         <p className="mt-0.5 text-sm text-muted">Alertes avant les matchs, apparence et clé football-data.org.</p>
       </header>
@@ -113,7 +113,7 @@ export default function SettingsPage() {
       <section className="flex flex-wrap items-center justify-between gap-4 tile p-6">
         <div>
           <h2 className="font-semibold">Apparence</h2>
-          <p className="text-sm text-muted">Mode jour ou mode nuit. Par défaut, l&apos;app suit le thème de ton système.</p>
+          <p className="text-sm text-muted">Mode jour ou mode nuit. L&apos;app démarre en mode nuit.</p>
         </div>
         <div className="w-44">
           <ThemeToggle />

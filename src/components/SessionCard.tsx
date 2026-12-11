@@ -36,7 +36,7 @@ export function SessionCard({ session, now, full = false }: { session: F1Session
   const { isFollowed, isUncertain, f1 } = useApp();
   // Fondu à la couleur de l'écurie suivie qui participe, sinon aux couleurs de l'app
   const favTeam = [...f1.constructors, ...f1.drivers].find((t) => isFollowed(t.id) && session.participants.includes(t.id));
-  const glow = favTeam?.color ? readableTeamColor(favTeam.color) : "var(--coral)";
+  const glow = favTeam?.color ? readableTeamColor(favTeam.color) : "var(--projecteur)";
   // Données enregistrées dépassées : on ne montre ni résultat ni statut avant la mise à jour
   const uncertain = isUncertain(session);
   const finished = !uncertain && session.status === "finished";
@@ -58,7 +58,7 @@ export function SessionCard({ session, now, full = false }: { session: F1Session
       now={now}
       uncertain={uncertain}
       colorA={glow}
-      colorB="var(--peach)"
+      colorB="var(--projecteur)"
       tags={<span className="truncate">Manche {session.round}</span>}
       fields={
         <>

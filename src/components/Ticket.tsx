@@ -2,7 +2,7 @@
 
 import type { CSSProperties, ReactNode } from "react";
 import type { MatchStatus, Sport } from "@/lib/types";
-import { timeLabel, untilLabel } from "@/lib/format";
+import { timeLabel, untilDayLabel, untilLabel } from "@/lib/format";
 import { SportBadge, SportIcon } from "./SportBadge";
 
 /*
@@ -205,6 +205,7 @@ function Stub({
   id,
   sport,
   iso,
+  timeTbd,
   status,
   now,
   uncertain,
@@ -212,6 +213,7 @@ function Stub({
   id: string;
   sport: Sport;
   iso: string;
+  timeTbd?: boolean;
   status: MatchStatus;
   now?: number;
   uncertain?: boolean;
@@ -225,7 +227,7 @@ function Stub({
         <span className="text-[10px] font-semibold tracking-widest text-muted uppercase">{weekdayFmt.format(d)}</span>
         <span className="ticket-day my-0.5 font-display text-3xl font-bold tracking-tight tabular-nums sm:text-[34px]">{d.getDate()}</span>
         <span className="text-[10px] font-semibold tracking-widest uppercase">{monthFmt.format(d)}</span>
-        <span className="ticket-time mt-1.5 rounded bg-ink/8 px-1.5 py-0.5 text-[11px] font-bold tabular-nums">{timeLabel(iso)}</span>
+        <span className="ticket-time mt-1.5 rounded bg-ink/8 px-1.5 py-0.5 text-[11px] font-bold tabular-nums">{timeTbd ? "--:--" : timeLabel(iso)}</span>
       </div>
       {sport === "rl" ? (
         <BoostGauge id={id} className="h-11 w-11 text-ink/80" />
@@ -239,7 +241,7 @@ function Stub({
       {uncertain ? (
         <span className="animate-pulse text-[10px] font-semibold text-muted">Mise à jour…</span>
       ) : status === "upcoming" ? (
-        <span className="text-[10px] font-semibold text-muted">{untilLabel(iso, now)}</span>
+        <span className="text-[10px] font-semibold text-muted">{timeTbd ? untilDayLabel(iso, now) : untilLabel(iso, now)}</span>
       ) : (
         <span className="text-[10px] font-semibold text-muted">{status === "live" ? t.live : t.used}</span>
       )}
@@ -258,6 +260,7 @@ export function Ticket({
   sport,
   leagueName,
   startTime,
+  timeTbd,
   status,
   now,
   uncertain = false,
@@ -271,6 +274,8 @@ export function Ticket({
   sport: Sport;
   leagueName: string;
   startTime: string;
+  /** Jour connu mais pas l'heure */
+  timeTbd?: boolean;
   status: MatchStatus;
   now?: number;
   /** Données enregistrées dépassées : statut inconnu jusqu'à la mise à jour */
@@ -316,7 +321,7 @@ export function Ticket({
           <dl className="ticket-fields mt-3 flex gap-x-5 gap-y-1.5 pt-2.5">{fields}</dl>
         </div>
 
-        <Stub id={id} sport={sport} iso={startTime} status={status} now={now} uncertain={uncertain} />
+        <Stub id={id} sport={sport} iso={startTime} timeTbd={timeTbd} status={status} now={now} uncertain={uncertain} />
       </article>
     </div>
   );

@@ -22,8 +22,7 @@ export interface DataResponse {
 function teamsFrom(matches: Match[], extra: Team[] = []): Team[] {
   const byId = new Map<string, Team>();
   for (const m of matches) {
-    byId.set(m.home.team.id, m.home.team);
-    byId.set(m.away.team.id, m.away.team);
+    for (const { team } of [m.home, m.away]) if (!team.placeholder) byId.set(team.id, team);
   }
   for (const t of extra) byId.set(t.id, t);
   return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name, "fr"));

@@ -4,7 +4,7 @@ import { connection } from "next/server";
  * Relais des logos d'équipes, pour que la page puisse lire leurs pixels
  * (couleur dominante) sans blocage CORS. Seuls les hôtes connus sont acceptés.
  */
-const ALLOWED_HOSTS = new Set(["crests.football-data.org", "static.lolesports.com", "am-a.akamaihd.net", "media.formula1.com", "liquipedia.net"]);
+const ALLOWED_HOSTS = new Set(["crests.football-data.org", "static.lolesports.com", "am-a.akamaihd.net", "media.formula1.com", "liquipedia.net", "a.espncdn.com"]);
 const MAX_BYTES = 2 * 1024 * 1024;
 
 export async function GET(request: Request) {

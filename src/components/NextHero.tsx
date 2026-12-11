@@ -1,11 +1,11 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import type { F1Session, Match, Team } from "@/lib/types";
-import { dayLabel, timeLabel, untilLabel } from "@/lib/format";
+import type { F1Session, Match, MatchSide } from "@/lib/types";
+import { dayLabel, timeLabel, untilDayLabel, untilLabel } from "@/lib/format";
 import { readableTeamColor, useMatchColors } from "@/lib/teamColor";
 import { SportBadge, SportIcon } from "./SportBadge";
-import { TeamLogo } from "./TeamLogo";
+import { SideLogo, TeamLogo } from "./TeamLogo";
 import { useApp } from "./AppProvider";
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
@@ -20,26 +20,31 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
   );
 }
 
-function Clock({ iso, now }: { iso: string; now: number }) {
+function Clock({ iso, now, timeTbd }: { iso: string; now: number; timeTbd?: boolean }) {
   return (
     <div className="flex flex-col items-center">
-      <span className="font-display text-5xl leading-none font-bold tracking-tight tabular-nums md:text-6xl">{timeLabel(iso)}</span>
+      <span className="font-display text-5xl leading-none font-bold tracking-tight tabular-nums md:text-6xl">
+        {timeTbd ? "--:--" : timeLabel(iso)}
+      </span>
       <span className="mt-2 text-sm font-semibold">{dayLabel(iso)}</span>
-      <span className="mt-3 rounded-full bg-accent px-3 py-1 text-xs font-bold text-on-accent">{untilLabel(iso, now)}</span>
+      {timeTbd && <span className="text-xs text-muted">Heure à confirmer</span>}
+      <span className="mt-3 rounded-full bg-accent px-3 py-1 text-xs font-bold text-on-accent">
+        {timeTbd ? untilDayLabel(iso, now) : untilLabel(iso, now)}
+      </span>
     </div>
   );
 }
 
-function HeroTeam({ team, color }: { team: Team; color: string }) {
+function HeroTeam({ side, color }: { side: MatchSide; color: string }) {
   return (
     <div className="flex min-w-0 flex-1 flex-col items-center gap-3 text-center">
       <span
         className="flex items-center justify-center rounded-full p-2"
         style={{ background: `color-mix(in oklab, ${color} 22%, transparent)`, boxShadow: `0 0 0 1px color-mix(in oklab, ${color} 45%, transparent)` }}
       >
-        <TeamLogo team={team} size={76} />
+        <SideLogo side={side} size={76} />
       </span>
-      <span className="max-w-full truncate font-display text-lg font-bold tracking-tight">{team.name}</span>
+      <span className="max-w-full truncate font-display text-lg font-bold tracking-tight">{side.team.name}</span>
     </div>
   );
 }
@@ -57,9 +62,9 @@ export function NextMatchHero({ match, now }: { match: Match; now: number }) {
         <SportBadge sport={match.sport} label={match.leagueName} />
       </div>
       <div className="flex items-center justify-between gap-4">
-        <HeroTeam team={match.home.team} color={home} />
-        <Clock iso={match.startTime} now={now} />
-        <HeroTeam team={match.away.team} color={away} />
+        <HeroTeam side={match.home} color={home} />
+        <Clock iso={match.startTime} now={now} timeTbd={match.timeTbd} />
+        <HeroTeam side={match.away} color={away} />
       </div>
     </section>
   );
@@ -68,12 +73,12 @@ export function NextMatchHero({ match, now }: { match: Match; now: number }) {
 export function NextSessionHero({ session, now }: { session: F1Session; now: number }) {
   const { f1, isFollowed } = useApp();
   const fav = [...f1.constructors, ...f1.drivers].find((t) => isFollowed(t.id) && session.participants.includes(t.id));
-  const a = fav?.color ? readableTeamColor(fav.color) : "var(--coral)";
+  const a = fav?.color ? readableTeamColor(fav.color) : "var(--projecteur)";
   return (
     <section
       aria-label="Prochaine séance"
       className="tile tile-edge glow-hero p-6 md:p-8"
-      style={{ "--tc-a": a, "--tc-b": "var(--peach)" } as CSSProperties}
+      style={{ "--tc-a": a, "--tc-b": "var(--projecteur)" } as CSSProperties}
     >
       <div className="mb-6 flex items-center justify-between gap-3">
         <Eyebrow>Prochaine séance</Eyebrow>

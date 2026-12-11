@@ -46,14 +46,17 @@ Variables d'environnement (`.env.local`, modèle dans `.env.example`) : `FOOTBAL
 
 ### Flux de données
 
-Tout passe par **une seule route serveur**, `src/app/api/data/route.ts`. Elle appelle en parallèle les quatre clients de `src/lib/` et renvoie un `DataResponse` : `matches` (foot, LoL et Rocket League triés), `teams`, `f1` (séparé) et `errors`. Le type `DataResponse` est exporté par la route et importé côté client.
+Les matchs, équipes et la F1 passent par **une seule route serveur**, `src/app/api/data/route.ts`. Elle appelle en parallèle les quatre clients de `src/lib/` et renvoie un `DataResponse` : `matches` (foot, LoL et Rocket League triés), `teams`, `f1` (séparé) et `errors`. Le type `DataResponse` est exporté par la route et importé côté client.
 
 - Chaque client renvoie un `SourceResult<T>` (`{ data, error }`). Une source en panne remonte un message lisible dans `errors` sans casser les autres. Respecter ce contrat quand on ajoute une source.
 - `src/lib/cache.ts` (`cached(key, ttl, load)`) : cache mémoire côté serveur avec déduplication des requêtes en cours. En cas d'erreur, il ressert la dernière valeur connue. Il est indispensable à cause des limites d'API (football-data.org : 10 req/min, 1 requête par championnat, TTL 10 min ; LoL : 5 min).
 - `src/lib/http.ts` (`fetchJson`) : timeout, nouvelles tentatives sur erreur réseau, 429 et 5xx, avec respect de `Retry-After` et `X-RequestCounter-Reset`. Les modules serveur importent `"server-only"`.
+- **LoL** (`lolesports.ts`) : deux requêtes `getSchedule` séparées, championnats (`LOL_LEAGUES`) et compétitions internationales (`LOL_INTERNATIONAL`, un an d'historique). À l'international, une équipe reste rangée dans son championnat ; les autres vont dans `LOL_OTHER`. Le récap affiche les derniers Worlds (`LolWorlds.tsx`).
+- **Ligue Europa** (`espn.ts`) : absente du tier gratuit de football-data.org, elle est lue sur l'API publique d'ESPN (sans clé, `scoreboard?dates=AAAA`, 2 requêtes par saison, TTL 10 min). `football.ts` relie ses clubs aux clubs football-data par le nom (`linkEspnTeams`) pour qu'un club suivi garde un seul id ; les autres ont des ids `foot-espn-…`. Dans les matchs de coupe (`cup: true` dans `leagues.ts`), un club reste rangé dans son championnat.
 - **F1** (`f1.ts`) : la source principale est Jolpica (successeur d'Ergast, sans clé, protégé par Cloudflare), complétée par OpenF1. Les requêtes Jolpica passent dans une file (une à la fois, espacées). Les réponses sont aussi gardées sur disque (`os.tmpdir()/nextmatch-cache`) et resservies si l'API répond 403 ou 429. Dans ce cas, Jolpica est mis en pause 10 min.
-- **Rocket League** (`rocketleague.ts`) : Liquipedia, sans clé. Une seule requête `action=parse` qui rend le module `MatchTicker` (à venir + 15 derniers matchs) pour chacune des 10 équipes de `RL_TEAMS` (`leagues.ts`), puis lecture du HTML. Liquipedia limite `parse` à 1 requête / 30 s et exige un User-Agent explicite (`LIQUIPEDIA_USER_AGENT`) : TTL 15 min, pas de nouvel essai, copie sur disque en secours.
+- **Rocket League** (`rocketleague.ts`) : Liquipedia, sans clé. Une seule requête `action=parse` qui rend le module `MatchTicker` (à venir + 15 derniers matchs) pour chacune des 24 équipes de `RL_TEAMS` (les participants du Kick-Off RLCS 2027) (`leagues.ts`), puis lecture du HTML. Liquipedia limite `parse` à 1 requête / 30 s et exige un User-Agent explicite (`LIQUIPEDIA_USER_AGENT`) : TTL 15 min, pas de nouvel essai, copie sur disque en secours.
 - **Démo** (`demo.ts`) : avec `NEXTMATCH_DEMO=1`, la route renvoie des équipes, matchs et Grands Prix fictifs générés autour de la date du jour, sans appel d'API, plus `demoFollowed` (équipes suivies d'office si `cs:followed` est vide).
+- **Classements foot** : route à part, `src/app/api/standings/route.ts?league=<code>`, appelée seulement quand un classement est affiché (récap, ou panneau à droite du calendrier au clic sur un match de foot). `getFootballStandings` (`football.ts`) lit football-data.org (1 requête par championnat), ou ESPN pour la Ligue Europa. Les places qualificatives (`zone`, liserés de couleur) viennent des notes ESPN, rapprochées par position (cache 24 h). `standingsStore.ts` les garde sur disque et ne les redemande qu'après 15 min ; le client garde aussi le dernier reçu (`nm:standings` dans le localStorage) et l'affiche pendant l'actualisation.
 - `src/app/api/logo/route.ts` relaie les logos (liste blanche d'hôtes) pour lire leur couleur dominante sans blocage CORS (`src/lib/teamColor.ts`).
 
 ### Modèle
@@ -71,11 +74,13 @@ Tout passe par **une seule route serveur**, `src/app/api/data/route.ts`. Elle ap
 
 `src/components/AppProvider.tsx` est le contexte global. Il récupère `/api/data` toutes les 2 min et expose les équipes suivies, `myMatches` et `mySessions` (filtrés sur les favoris), ainsi que les réglages d'alerte.
 
-L'état persistant est dans le **localStorage**, via `useStored` (`src/lib/storage.ts`, basé sur `useSyncExternalStore`, synchronisé entre composants et onglets). Clés utilisées : `cs:followed`, `cs:alerts`, `cs:notified`, `cs:view`, `nm:team-colors`.
+L'état persistant est dans le **localStorage**, via `useStored` (`src/lib/storage.ts`, basé sur `useSyncExternalStore`, synchronisé entre composants et onglets). Clés utilisées : `cs:followed`, `cs:alerts`, `cs:notified`, `nm:team-colors`.
 
 `Notifier.tsx` vérifie toutes les 30 s s'il faut envoyer une notification. Il utilise `window.desktop` (`src/lib/desktop.ts`) dans Electron, sinon les notifications du navigateur et le service worker `public/sw.js`.
 
-Pages : `/` (calendrier), `/recap`, `/equipes`, `/equipes/[id]` (vue `TeamView` ou `F1TeamView`), `/parametres`.
+Pages : `/` (calendrier des équipes suivies), `/equipes`, `/equipes/[id]` (vue `TeamView` ou `F1TeamView`), `/recap` (résultats, filtrables par sport), `/fantasy` (vide pour l'instant), `/parametres`. En haut, un bandeau avec le nom de l'app (`.banner`, qui sert de barre de titre dans Electron), puis les menus Calendrier, Équipes, Récap et Fantasy (`TopMenu.tsx`) avec leurs sous-menus par sport au survol. Le filtre par sport se choisit dans ces sous-menus et est lu dans l'adresse (`?sport=`, `useSportFilter.ts`). Paramètres est en bas de la barre latérale (`Sidebar.tsx`). Le choix jour / nuit est dans la page Paramètres ; **le mode nuit est le mode par défaut**.
+
+Direction artistique « billetterie » : marine `#15213b`, papier `#f1efe7`, abricot pastel `#f5cb84` (accent), vert `#2e6b52` (variables dans `globals.css`) ; Archivo élargie pour les titres et Inter pour le texte (`next/font`, dans `layout.tsx`) ; logo en billet avec une flèche (`public/icon.svg`).
 
 `next.config.ts` : `output: "standalone"`, `cacheComponents: true` (d'où les `await connection()` dans les routes API), images non optimisées (sharp exclu volontairement pour alléger l'installeur).
 

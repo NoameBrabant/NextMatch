@@ -8,6 +8,7 @@ import { MatchCard } from "@/components/MatchCard";
 import { SportBadge } from "@/components/SportBadge";
 import { useNow } from "@/components/useNow";
 import { leagueName } from "@/lib/leagues";
+import { byStart, isOutdated } from "@/lib/events";
 import { MatchListSkeleton, Skeleton } from "@/components/Skeleton";
 import { F1TeamView } from "./F1TeamView";
 
@@ -35,7 +36,7 @@ export function TeamView() {
   if (team.sport === "f1") return <F1TeamView team={team} now={now} />;
 
   const games = matches.filter((m) => m.home.team.id === id || m.away.team.id === id);
-  const upcoming = games.filter((m) => m.status !== "finished").sort((a, b) => a.startTime.localeCompare(b.startTime));
+  const upcoming = games.filter((m) => m.status !== "finished" && !isOutdated(m, now)).sort(byStart);
   const past = games.filter((m) => m.status === "finished").sort((a, b) => b.startTime.localeCompare(a.startTime));
 
   return (
